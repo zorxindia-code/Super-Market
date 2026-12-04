@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-script: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Green & white palette from the reference design */
+  --color-forest: #41693c;
+  --color-forest-dark: #2f5129;
+  --color-citrus: #b4e64c;
+  --color-cream: #fdf8ec;
+  --color-brand-yellow: #f2a516;
+  --color-lime: #5e9a55;
+  --color-lime-light: #e6f1e2;
+  --color-sage: #cfe3c7;
+  --color-tangerine: #3f8a45;
+  --color-sun: #f0b93a;
+  --color-ink: #23302a;
+  --color-paper: #f5f9f3;
+}
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Animated blocks wait off-screen before they reveal; never let them widen the page on phones.
+   clip (not hidden) keeps position: sticky working. */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  @apply bg-white font-sans text-ink antialiased;
+}
+
+/* Tailwind v4 resets buttons to the default cursor; show the hand on everything clickable.
+   Kept outside @layer so no reset or utility can override it. */
+button,
+[role='button'],
+[role='tab'],
+a[href],
+select,
+summary,
+label[for],
+input[type='checkbox'],
+input[type='radio'],
+input[type='submit'] {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.bg-grain, .bg-paper-grain { background-image: none; }
+
+.btn {
+  @apply inline-flex cursor-pointer items-center gap-2 rounded-md px-6 py-3 text-base font-medium transition duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0;
+}
+
+.heading {
+  @apply font-display text-4xl font-semibold tracking-tight text-forest md:text-5xl;
+}
+
+/* Leaf-shaped corners used on images and cards in the design */
+.leaf { border-radius: 3.5rem 0.75rem 3.5rem 0.75rem; }
+.leaf-alt { border-radius: 0.75rem 3.5rem 0.75rem 3.5rem; }
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[ticker_35s_linear_infinite\] { animation: none; }
+}
