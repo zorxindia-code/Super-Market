@@ -1,5 +1,7 @@
+'use client'
+
 import { Suspense, useEffect } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { usePathname } from 'next/navigation'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import CartDrawer from './CartDrawer.jsx'
@@ -8,13 +10,14 @@ import NavBridge from './NavBridge.jsx'
 import { useLenis } from '../hooks/useLenis.js'
 import { scrollToId, scrollToTop } from '../lib/scrollTo.js'
 
-export default function Layout() {
+/** Shared frame of the public site (navbar, footer, cart). The page goes in `children`. */
+export default function Layout({ children }) {
   useLenis()
-  const { pathname, hash, key } = useLocation()
+  const pathname = usePathname()
 
   // New page: start at the top. A link like /#about: scroll to that section once it has loaded.
   useEffect(() => {
-    const id = hash.slice(1)
+    const id = window.location.hash.slice(1)
     if (!id) {
       scrollToTop()
       return
@@ -27,7 +30,7 @@ export default function Layout() {
       }
     }, 80)
     return () => clearInterval(timer)
-  }, [pathname, hash, key])
+  }, [pathname])
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
@@ -36,7 +39,7 @@ export default function Layout() {
       <Navbar />
       <main className="flex-1">
         <Suspense fallback={<div className="min-h-screen" />}>
-          <Outlet />
+          {children}
         </Suspense>
       </main>
       <Footer />

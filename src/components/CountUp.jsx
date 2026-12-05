@@ -4,7 +4,7 @@ import { animate, useInView } from 'motion/react'
 export default function CountUp({ to, duration = 2, suffix = '', decimals = 0 }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true })
-  const format = (v) => (decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString('en-IN')) + suffix
+  const format = (v) => (decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString('en-AE')) + suffix
 
   useEffect(() => {
     if (!inView) return

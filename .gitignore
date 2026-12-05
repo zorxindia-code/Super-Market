@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets and uploads
+.env
+.env.*
+!.env.example
+/uploads
+.next
+next-env.d.ts

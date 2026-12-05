@@ -13,6 +13,7 @@ export const P = {
   picksStart: 0.655, // the other Shop cards appear (once the hero text has gone), leaving the gap
   pickGap: 0.025, // scroll between Shop cards
   more: [0.8, 0.84], // "View More" button appears
+  shopView: 0.88, // where the navbar's "Shop" link lands: the whole Shop row and View More are in place
 }
 
 /** Middle of product i's part of the scroll (used by the bars / arrows). */

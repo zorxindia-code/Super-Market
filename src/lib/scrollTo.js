@@ -30,6 +30,7 @@ export function scrollToId(id, { immediate = false } = {}) {
 
   const lenis = getLenis()
   if (lenis) {
+    lenis.resize() // just after a page change Lenis may still have the old page's height as its limit
     lenis.scrollTo(top, { duration: immediate ? 0 : 1.2, immediate, force: true, onComplete: () => emit(null) })
   } else {
     window.scrollTo({ top, behavior: immediate ? 'auto' : 'smooth' })

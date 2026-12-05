@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { usePathname } from 'next/navigation'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { useActiveSection } from '../hooks/useActiveSection.js'
 import { Menu, User, X } from 'lucide-react'
@@ -25,23 +25,28 @@ export default function Navbar() {
   const [login, setLogin] = useState(false)
   const closeLogin = useCallback(() => setLogin(false), [])
 
-  const { pathname } = useLocation()
+  const pathname = usePathname()
   const spied = useActiveSection(SECTION_IDS)
   const active = pathname === '/products' ? 'shop' : spied
-  // No background while over the home hero (it sits on the hero's colour); white everywhere else
-  // The hero's end is measured on page change / resize only, never during scrolling (no layout reads per frame)
+  // Clear while over the home hero; white with a soft shadow once the hero has scrolled away.
+  // The hero's end is measured when its size changes (after hydration, on resize), never per scroll frame.
   const [clear, setClear] = useState(pathname === '/')
   const heroEnd = useRef(0)
   useEffect(() => {
     const measure = () => {
       const hero = pathname === '/' && document.getElementById('home')
-      // White from the moment the sticky hero stage is released and starts scrolling up under the bar
       heroEnd.current = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight : 0
       setClear(window.scrollY < heroEnd.current)
     }
     measure()
+    const hero = document.getElementById('home')
+    const ro = new ResizeObserver(measure)
+    if (hero) ro.observe(hero)
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', measure)
+    }
   }, [pathname])
   useMotionValueEvent(scrollY, 'change', (y) => {
     setSolid(y > 20)
@@ -67,7 +72,7 @@ export default function Navbar() {
         animate={{ y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         style={{ opacity: navReveal, visibility: navHidden }}
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${clear ? 'bg-transparent' : 'bg-white'} ${solid && !clear ? 'shadow-[0_4px_20px_rgb(0_0_0/0.08)]' : ''}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${clear ? 'bg-transparent' : 'bg-white shadow-[0_4px_20px_rgb(0_0_0/0.08)]'}`}
       >
         <Container className={`flex items-center justify-between gap-4 transition-all duration-300 ${solid ? 'h-16' : 'h-20'}`}>
           {/* Hidden on the home page until the hero's big logo has flown up into this spot */}

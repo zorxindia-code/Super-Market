@@ -1,21 +1,26 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
 const CartContext = createContext(null)
-const KEY = 'freshmart-cart'
+const KEY = 'freshmart-cart-aed' // new key: carts saved with the old rupee prices are not reused
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(KEY)) ?? []
-    } catch {
-      return []
-    }
-  })
+  const [items, setItems] = useState([])
+  const [loaded, setLoaded] = useState(false)
   const [isOpen, setOpen] = useState(false)
 
+  // The saved cart is read after the first render (the server has no localStorage)
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(items))
-  }, [items])
+    try {
+      setItems(JSON.parse(localStorage.getItem(KEY)) ?? [])
+    } catch {
+      /* broken or missing: start empty */
+    }
+    setLoaded(true)
+  }, [])
+
+  useEffect(() => {
+    if (loaded) localStorage.setItem(KEY, JSON.stringify(items))
+  }, [items, loaded])
 
   const value = useMemo(() => {
     const add = (product) =>
@@ -29,7 +34,8 @@ export function CartProvider({ children }) {
     const remove = (id) => setItems((prev) => prev.filter((i) => i.id !== id))
     const clear = () => setItems([])
     const count = items.reduce((s, i) => s + i.qty, 0)
-    const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0)
+    // Summed in fils (1/100 AED) so decimals never drift (0.1 + 0.2 ≠ 0.3)
+    const subtotal = items.reduce((s, i) => s + i.qty * Math.round(i.price * 100), 0) / 100
     return { items, add, setQty, remove, clear, count, subtotal, isOpen, open: () => setOpen(true), close: () => setOpen(false) }
   }, [items, isOpen])
 

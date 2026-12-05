@@ -4,6 +4,7 @@ import { getLenis } from '../../hooks/useLenis.js'
 import { slides } from './hero/slides.js'
 import { toProgress, useHeroScroll } from './hero/useHeroScroll.js'
 import { useCarryTarget } from './hero/useCarryTarget.js'
+import { useShopAnchor } from './hero/useShopAnchor.js'
 import Intro from './hero/Intro.jsx'
 import FlyingLogo from './hero/FlyingLogo.jsx'
 import Wave from './hero/Wave.jsx'
@@ -21,6 +22,8 @@ export default function Hero() {
   const stageRef = useRef(null)
   const deckRef = useRef(null)
   const slotRef = useRef(null)
+  const shopRef = useRef(null)
+  useShopAnchor(ref, shopRef)
   const target = useCarryTarget(stageRef, deckRef, slotRef)
   const s = useHeroScroll(ref, slides.length, target)
   const slide = slides[s.index]
@@ -37,6 +40,8 @@ export default function Hero() {
 
   return (
     <section id="home" ref={ref} className="relative h-[620vh] bg-paper pt-20">
+      {/* Target of the "Shop" links: scrolling here shows the finished Shop row */}
+      <div id="shop" ref={shopRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" />
       <div ref={stageRef} className="sticky top-16 h-[calc(100svh-4rem)] min-h-[560px] overflow-hidden">
         {/* Product colour: page tint + wave, faded out again for the Shop row */}
         <motion.div style={{ opacity: s.tintOpacity }} className="absolute inset-0">

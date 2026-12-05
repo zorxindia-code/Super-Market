@@ -1,3 +1,5 @@
+'use client'
+
 import { lazy, Suspense } from 'react'
 import Hero from '../sections/landing/Hero.jsx'
 import CategoryTicker from '../sections/landing/CategoryTicker.jsx'

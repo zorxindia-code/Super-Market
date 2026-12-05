@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 import { motion } from 'motion/react'
 import { ChevronRight } from 'lucide-react'
 import Container from '../../components/Container.jsx'
@@ -26,7 +26,7 @@ export default function ProductsBanner({ category }) {
           aria-label="Breadcrumb"
           className="mt-4 flex items-center gap-2 text-base text-white/75"
         >
-          <Link to="/" className="transition hover:text-citrus">Home</Link>
+          <Link href="/" className="transition hover:text-citrus">Home</Link>
           <ChevronRight size={16} />
           <span className="text-white">{category === 'All' ? 'All Products' : category}</span>
         </motion.nav>

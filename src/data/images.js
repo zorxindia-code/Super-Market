@@ -1,6 +1,9 @@
 // Unsplash photos (free to use under the Unsplash License)
+// Also accepts a full image URL, or an uploaded file path (/uploads/…) from the admin dashboard
 export const img = (id, w = 800, h) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}${h ? `&h=${h}` : ''}&q=75`
+  /^https?:/.test(id) || id.startsWith('/')
+    ? id
+    : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}${h ? `&h=${h}` : ''}&q=75`
 
 export const IMAGES = {
   heroPlatter: '1540420773420-3366772f4999',

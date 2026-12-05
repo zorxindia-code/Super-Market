@@ -1,10 +1,13 @@
 @import "tailwindcss";
 
-@theme {
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-script: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+/* Plus Jakarta Sans comes from next/font (self-hosted, no layout shift) as --font-jakarta */
+@theme inline {
+  --font-display: var(--font-jakarta), system-ui, sans-serif;
+  --font-script: var(--font-jakarta), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
 
+@theme {
   /* Green & white palette from the reference design */
   --color-forest: #41693c;
   --color-forest-dark: #2f5129;

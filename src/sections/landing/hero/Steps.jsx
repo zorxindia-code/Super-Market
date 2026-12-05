@@ -32,7 +32,7 @@ export default function Steps({ index, count, goTo }) {
       </div>
 
       <div className="hidden items-center gap-4 text-sm text-ink/70 xl:flex">
-        <span className="flex items-center gap-2"><Truck size={18} className="text-lime" /> Free delivery over ₹2,000</span>
+        <span className="flex items-center gap-2"><Truck size={18} className="text-lime" /> Free delivery over AED 100</span>
         <span className="h-5 w-px bg-ink/15" />
         <span className="flex items-center gap-1">4.8 <Star size={14} className="fill-citrus text-citrus" /> 2,000+ reviews</span>
       </div>

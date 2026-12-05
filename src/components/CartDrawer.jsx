@@ -6,12 +6,12 @@ import { formatPrice } from '../data/products.js'
 import { img } from '../data/images.js'
 import { scrollToId } from '../lib/scrollTo.js'
 
-const FREE_DELIVERY = 2000
+const FREE_DELIVERY = 100 // AED
 
 export default function CartDrawer() {
   const { items, setQty, remove, subtotal, count, isOpen, close } = useCart()
   useLockScroll(isOpen, close)
-  const delivery = subtotal === 0 || subtotal >= FREE_DELIVERY ? 0 : 49
+  const delivery = subtotal === 0 || subtotal >= FREE_DELIVERY ? 0 : 10
   const progress = Math.min(subtotal / FREE_DELIVERY, 1)
 
   const shop = () => {
