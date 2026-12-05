@@ -20,8 +20,18 @@ const db = {
       cats[i] = data.name
       return { count: 1 }
     }),
+    deleteMany: vi.fn(async ({ where }) => {
+      const i = cats.indexOf(where.name)
+      if (i < 0) return { count: 0 }
+      cats.splice(i, 1)
+      return { count: 1 }
+    }),
   },
-  product: { updateMany: rename(() => products), groupBy: vi.fn(async () => []) },
+  product: {
+    updateMany: rename(() => products),
+    groupBy: vi.fn(async () => []),
+    count: vi.fn(async ({ where }) => products.filter((p) => p.category === where.category).length),
+  },
   orderItem: { updateMany: rename(() => lines) },
 }
 db.$transaction = (fn) => fn(db)
@@ -29,7 +39,7 @@ vi.mock('../src/server/db.js', () => ({ prisma: db }))
 vi.mock('../src/server/session.js', () => ({ getAdmin: async () => ({ email: 'a@b.c' }) }))
 vi.mock('next/cache', () => ({ refresh: () => {} }))
 
-const { renameCategory } = await import('../src/server/actions/categories.js')
+const { deleteCategory, renameCategory } = await import('../src/server/actions/categories.js')
 
 beforeEach(() => {
   cats = ['Fruits', 'Bakery']
@@ -55,5 +65,27 @@ describe('renameCategory', () => {
   it('checks the new name and that the category still exists', async () => {
     expect((await renameCategory('Fruits', 'x')).error).toMatch(/2 characters/)
     expect((await renameCategory('Gone', 'Frozen')).error).toBe('That category no longer exists')
+  })
+})
+
+describe('deleteCategory', () => {
+  it('refuses while a product still uses it, and keeps the category', async () => {
+    const res = await deleteCategory('Fruits')
+    expect(res.error).toBe('1 product uses “Fruits”. Move them to another category first.')
+    expect(db.category.deleteMany).not.toHaveBeenCalled()
+    expect(cats).toEqual(['Fruits', 'Bakery'])
+  })
+  it('counts every product using it', async () => {
+    products.push({ category: 'Fruits' }, { category: 'Fruits' })
+    expect((await deleteCategory('Fruits')).error).toBe('3 products use “Fruits”. Move them to another category first.')
+    expect(cats).toEqual(['Fruits', 'Bakery'])
+  })
+  it('deletes one no product uses', async () => {
+    cats.push('Frozen')
+    expect((await deleteCategory('Frozen')).error).toBeUndefined()
+    expect(cats).toEqual(['Fruits', 'Bakery'])
+  })
+  it('reports a category that is already gone', async () => {
+    expect((await deleteCategory('Gone')).error).toBe('That category no longer exists')
   })
 })
