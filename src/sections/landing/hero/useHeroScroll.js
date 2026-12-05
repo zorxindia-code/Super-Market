@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { easeIn, easeInOut, easeOut, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
+import { easeIn, easeInOut, easeOut, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 
 // The hero's scroll timeline, as fractions (0–1) of the scroll through the pinned section
 export const P = {
@@ -11,6 +11,7 @@ export const P = {
   swapWidth: 0.6, // share of each step the change itself takes (the rest the product rests)
   carry: [0.6, 0.75], // text leaves, the last product slides down and fills its gap in the Shop row
   picksStart: 0.655, // the other Shop cards appear (once the hero text has gone), leaving the gap
+  preload: 0.565, // ...but are drawn (still transparent) here, while the last product rests and nothing moves
   pickGap: 0.025, // scroll between Shop cards
   more: [0.8, 0.84], // "View More" button appears
   shopView: 0.88, // where the navbar's "Shop" link lands: the whole Shop row and View More are in place
@@ -37,8 +38,9 @@ const toPosition = (count) => (v) => {
 export function useHeroScroll(ref, count, target) {
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] })
 
-  // Products follow the scroll exactly; the text switches halfway through each change
-  const position = useTransform(p, toPosition(count))
+  // Products glide after the scroll on a soft spring (no overshoot), so a wheel jump never jerks the cards;
+  // the text switches halfway through each change
+  const position = useSpring(useTransform(p, toPosition(count)), { stiffness: 210, damping: 32, mass: 0.5, restDelta: 0.0005 })
   const [index, setIndex] = useState(0)
   useMotionValueEvent(position, 'change', (v) => setIndex(Math.round(v)))
 
@@ -61,7 +63,7 @@ export function useHeroScroll(ref, count, target) {
     // and only shrinks to the gap's size as it settles into the row (px, from useCarryTarget)
     deckLeft: useTransform(p, [c0, c1], [target.x0, target.x1], { ease: easeInOut }),
     deckTop: useTransform(p, [c0, c1], [target.y0, target.y1], { ease: easeOut }),
-    deckScale: useTransform(p, [c0, c1], [1, target.s1], { ease: easeIn }),
+    deckScale: useTransform(p, [c0, c1], [target.s0, target.s1], { ease: easeIn }),
     shopIn: useTransform(p, [c0 + 0.05, c0 + 0.1], [0, 1]),
   }
 }

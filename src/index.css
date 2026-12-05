@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Phones / tablets with little height (not the side-by-side desktop layout): the hero trims its text */
+@custom-variant short (@media (max-width: 1023px) and (max-height: 700px));
+@custom-variant tiny (@media (max-width: 1023px) and (max-height: 600px));
+
 /* Plus Jakarta Sans comes from next/font (self-hosted, no layout shift) as --font-jakarta */
 @theme inline {
   --font-display: var(--font-jakarta), system-ui, sans-serif;

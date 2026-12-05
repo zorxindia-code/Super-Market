@@ -22,10 +22,10 @@ function Copy({ slide, i, position, front }) {
     <motion.div
       style={{ opacity, y }}
       aria-hidden={!front}
-      className={`[grid-area:1/1] ${front ? '' : 'pointer-events-none'}`}
+      className={`[grid-area:1/1] will-change-[transform,opacity] ${front ? '' : 'pointer-events-none'}`}
     >
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime sm:text-sm">{slide.product.category}</p>
-      <Title className="mt-2 font-display text-3xl font-bold leading-[1.08] tracking-tight text-forest-dark sm:text-5xl xl:text-6xl">
+      <Title className="mt-2 font-display text-3xl font-bold tiny:text-2xl leading-[1.08] tracking-tight text-forest-dark sm:text-5xl xl:text-6xl">
         {words.map((w, k) => (
           <span key={k} className={slide.highlight.includes(w) ? 'text-lime' : ''}>
             {w}
@@ -33,7 +33,8 @@ function Copy({ slide, i, position, front }) {
           </span>
         ))}
       </Title>
-      <p className="mt-3 line-clamp-2 max-w-lg text-sm leading-relaxed text-ink/70 sm:line-clamp-none sm:text-base md:text-lg">{slide.text}</p>
+      {/* Hidden on short phones so the products above keep enough room */}
+      <p className="mt-3 line-clamp-2 max-w-lg text-sm short:hidden leading-relaxed text-ink/70 sm:line-clamp-none sm:text-base md:text-lg">{slide.text}</p>
       <div className="mt-5 flex flex-wrap gap-3">
         <button tabIndex={front ? 0 : -1} onClick={() => showCategory(slide.product.category)} className="btn group rounded-full bg-forest-dark px-6 font-semibold text-white shadow-lg shadow-forest/20 hover:bg-forest sm:px-7">
           {slide.cta} <ArrowRight size={17} className="transition group-hover:translate-x-1" />
@@ -47,11 +48,11 @@ function Copy({ slide, i, position, front }) {
 }
 
 /** Hero copy for every product, stacked in one spot and swapped by scroll, plus the 01/04 bars. */
-export default function HeroText({ slides, index, position, goTo, opacity, y }) {
+export default function HeroText({ slides, index, position, goTo, opacity, y, textRef }) {
   return (
-    <motion.div style={{ opacity, y }} className="absolute inset-0 z-10">
-      <Container className="flex h-full items-end pb-6 sm:pb-10 lg:items-center lg:pb-0">
-        <div className="w-full max-w-xl lg:w-1/2 lg:pr-8">
+    <motion.div style={{ opacity, y }} className="absolute inset-0 z-10 will-change-[transform,opacity]">
+      <Container className="flex h-full items-end pb-[calc(100lvh-100svh+1.5rem)] sm:pb-[calc(100lvh-100svh+2.5rem)] lg:items-center lg:pb-0">
+        <div ref={textRef} className="w-full max-w-xl lg:w-1/2 lg:pr-8">
           {/* All copies share one grid cell, so the block is as tall as the longest one */}
           <div className="grid">
             {slides.map((s, i) => (

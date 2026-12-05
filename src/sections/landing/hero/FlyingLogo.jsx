@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { motion, useAnimationFrame, useMotionValue, useMotionValueEvent } from 'motion/react'
 import Logo from '../../../components/Logo.jsx'
 import { navLogoOpacity, navReveal } from '../../../lib/logoFlight.js'
@@ -12,7 +12,7 @@ const SETTLE = 30 // frames to keep following after a change (covers the navbar'
  * `flight` (0–1) brings the navbar in, then shrinks the logo into the navbar logo's spot,
  * where the real navbar logo takes over.
  */
-export default function FlyingLogo({ flight, className = '' }) {
+function FlyingLogo({ flight, className = '' }) {
   const spot = useRef(null)
   const busy = useRef(SETTLE)
   const x = useMotionValue(0)
@@ -77,3 +77,5 @@ export default function FlyingLogo({ flight, className = '' }) {
     </>
   )
 }
+
+export default memo(FlyingLogo)

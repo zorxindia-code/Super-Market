@@ -1,7 +1,8 @@
+import { memo } from 'react'
 import { motion } from 'motion/react'
 
 /** "Scroll to explore" hint under the big FRESH & BEST on the first screen; fades as you scroll. */
-export default function Intro({ opacity }) {
+function Intro({ opacity }) {
   return (
     <motion.div style={{ opacity }} className="pointer-events-none absolute inset-x-0 top-[62%] z-30 px-5 text-center">
       <p className="text-xs font-medium uppercase tracking-[0.3em] text-ink/60 sm:text-sm">Scroll to explore</p>
@@ -15,3 +16,5 @@ export default function Intro({ opacity }) {
     </motion.div>
   )
 }
+
+export default memo(Intro)

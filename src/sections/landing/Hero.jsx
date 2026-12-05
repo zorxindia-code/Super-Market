@@ -7,7 +7,7 @@ import { useCarryTarget } from './hero/useCarryTarget.js'
 import { useShopAnchor } from './hero/useShopAnchor.js'
 import Intro from './hero/Intro.jsx'
 import FlyingLogo from './hero/FlyingLogo.jsx'
-import Wave from './hero/Wave.jsx'
+import Tint from './hero/Tint.jsx'
 import Deck from './hero/Deck.jsx'
 import HeroText from './hero/HeroText.jsx'
 import ShopPicks from './hero/ShopPicks.jsx'
@@ -22,11 +22,11 @@ export default function Hero() {
   const stageRef = useRef(null)
   const deckRef = useRef(null)
   const slotRef = useRef(null)
+  const textRef = useRef(null)
   const shopRef = useRef(null)
   useShopAnchor(ref, shopRef)
-  const target = useCarryTarget(stageRef, deckRef, slotRef)
+  const target = useCarryTarget(stageRef, deckRef, slotRef, textRef)
   const s = useHeroScroll(ref, slides.length, target)
-  const slide = slides[s.index]
 
   // Bars / arrows: scroll to the part of the hero where product i is in front
   const goTo = (i) => {
@@ -42,14 +42,14 @@ export default function Hero() {
     <section id="home" ref={ref} className="relative h-[620vh] bg-paper pt-20">
       {/* Target of the "Shop" links: scrolling here shows the finished Shop row */}
       <div id="shop" ref={shopRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" />
-      <div ref={stageRef} className="sticky top-16 h-[calc(100svh-4rem)] min-h-[560px] overflow-hidden">
+      {/* Full height even when the phone's address bar hides (lvh); content keeps to the always-visible part (svh) */}
+      <div ref={stageRef} className="sticky top-16 h-[calc(100lvh-4rem)] min-h-[480px] overflow-hidden lg:min-h-[560px]">
         {/* Product colour: page tint + wave, faded out again for the Shop row */}
-        <motion.div style={{ opacity: s.tintOpacity }} className="absolute inset-0">
-          <motion.div initial={false} animate={{ backgroundColor: slide.tint }} transition={{ duration: 1.3, ease: 'easeInOut' }} className="absolute inset-0" />
-          <Wave color={slide.wave} />
+        <motion.div style={{ opacity: s.tintOpacity }} className="absolute inset-0 will-change-[opacity]">
+          <Tint slides={slides} position={s.position} />
         </motion.div>
 
-        <HeroText slides={slides} index={s.index} position={s.position} goTo={goTo} opacity={s.textOpacity} y={s.textY} />
+        <HeroText slides={slides} index={s.index} position={s.position} goTo={goTo} opacity={s.textOpacity} y={s.textY} textRef={textRef} />
 
         <ShopPicks p={s.p} appear={s.shopIn} slotRef={slotRef} />
 

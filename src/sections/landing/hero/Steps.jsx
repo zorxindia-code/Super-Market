@@ -7,7 +7,7 @@ export default function Steps({ index, count, goTo }) {
   return (
     <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-10">
       {/* White pill on small screens, where this sits over the coloured wave */}
-      <div className="flex items-center gap-3 rounded-full bg-white/85 px-4 backdrop-blur sm:gap-4 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
+      <div className="flex items-center gap-3 rounded-full bg-white/90 px-4 sm:gap-4 lg:bg-transparent lg:px-0">
         <p className="font-display text-sm font-semibold tabular-nums text-forest-dark">
           <span className="text-2xl text-lime">{pad(index + 1)}</span>
           <span className="text-ink/40"> / {pad(count)}</span>
