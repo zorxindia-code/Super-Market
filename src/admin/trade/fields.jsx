@@ -12,10 +12,14 @@ export function Field({ label, error, className = '', children }) {
   )
 }
 
-/** White card with a title, used by the admin's forms and lists. */
+/**
+ * White card with a title, used by the admin's forms and lists.
+ * `min-w-0`: a grid column is as wide as its content unless the item is allowed to shrink, and a
+ * <select> listing product names is wide. Without it the card pushes the page past a phone's edge.
+ */
 export function Panel({ title, sub, children, className = '' }) {
   return (
-    <section className={`rounded-2xl bg-white p-5 shadow-[0_10px_30px_-20px_rgb(47_81_41/0.5)] sm:p-6 ${className}`}>
+    <section className={`min-w-0 rounded-2xl bg-white p-4 shadow-[0_10px_30px_-20px_rgb(47_81_41/0.5)] sm:p-6 ${className}`}>
       <h2 className="font-display text-lg font-bold text-forest-dark">{title}</h2>
       {sub && <p className="text-sm text-ink/55">{sub}</p>}
       <div className="mt-4">{children}</div>

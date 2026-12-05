@@ -30,12 +30,12 @@ export default function AdminOverview({ admin, data, version }) {
 
       <div className="mt-6"><KpiCards sales={sales} stock={stock} /></div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">
         <SalesChart daily={sales.daily} className="xl:col-span-2" />
         <TopProducts top={sales.top} />
       </div>
 
-      <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         <BarList title="Sales by category" note="Revenue, last 30 days" rows={sales.byCategory} format={formatPrice} empty="No sales in the last 30 days yet." />
         <BarList title="Stock by category" note={`${units(stock.units)} worth ${formatPrice(stock.value)}`} rows={stock.byCategory} format={units} empty="No stock on the shelves." />
         <LowStock stock={stock} />

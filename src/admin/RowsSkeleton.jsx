@@ -60,7 +60,7 @@ export default function RowsSkeleton({ count = 6 }) {
           <tbody className="divide-y divide-lime-light">{rows.map((i) => <TableRow key={i} />)}</tbody>
         </table>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:hidden">{rows.map((i) => <MobileCard key={i} />)}</div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">{rows.map((i) => <MobileCard key={i} />)}</div>
     </div>
   )
 }

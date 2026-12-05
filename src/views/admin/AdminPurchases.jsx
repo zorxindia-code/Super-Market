@@ -18,7 +18,7 @@ export default function AdminPurchases({ admin, products, initial }) {
         <p className="text-sm text-ink/55">Stock bought from suppliers, at cost price</p>
         <h1 className="font-display text-2xl font-bold text-forest-dark sm:text-3xl">Purchases</h1>
       </div>
-      <div className="mt-6 grid items-start gap-5 xl:grid-cols-[minmax(0,30rem)_1fr]">
+      <div className="mt-6 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,30rem)_1fr]">
         <PurchaseForm
           products={products}
           onSaved={(p) => {

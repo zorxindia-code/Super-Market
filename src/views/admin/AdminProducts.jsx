@@ -17,6 +17,9 @@ import { useProductSearch } from '../../hooks/useProductSearch.js'
 import { onProductsChanged } from '../../lib/liveEvents.js'
 
 const control = 'rounded-xl border border-sage bg-white py-2.5 text-base outline-none focus:border-forest focus:ring-4 focus:ring-forest/10'
+// The two header buttons share a phone's width, so they stay narrow and may shrink
+const headBtn =
+  'inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 sm:flex-none sm:px-5 sm:text-base'
 
 /**
  * Stats come from the server page; the product list is a backend search (debounced, abortable).
@@ -56,16 +59,17 @@ export default function AdminProducts({ admin, stats, categories }) {
   return (
     <AdminShell email={admin.email} fill>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm text-ink/55">Welcome back, {admin.email.split('@')[0]}</p>
+        <div className="min-w-0">
+          <p className="truncate text-sm text-ink/55">Welcome back, {admin.email.split('@')[0]}</p>
           <h1 className="font-display text-2xl font-bold text-forest-dark sm:text-3xl">Products</h1>
         </div>
-        <div className="flex gap-2">
-          <button onClick={() => setManaging(true)} className="btn flex-1 justify-center whitespace-nowrap rounded-xl border border-forest/30 bg-white font-semibold text-forest hover:bg-lime-light sm:flex-none">
-            <Tags size={18} /> Categories
+        {/* Not .btn: its px-6 is too wide for both buttons side by side on a phone */}
+        <div className="flex shrink-0 gap-2">
+          <button onClick={() => setManaging(true)} className={`${headBtn} border border-forest/30 bg-white text-forest hover:bg-lime-light`}>
+            <Tags size={18} className="shrink-0" /> Categories
           </button>
-          <button onClick={() => setEditing({})} className="btn flex-1 justify-center whitespace-nowrap rounded-xl bg-forest-dark font-semibold text-white hover:bg-forest sm:flex-none">
-            <Plus size={18} /> Add product
+          <button onClick={() => setEditing({})} className={`${headBtn} bg-forest-dark text-white hover:bg-forest`}>
+            <Plus size={18} className="shrink-0" /> Add product
           </button>
         </div>
       </div>

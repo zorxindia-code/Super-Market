@@ -46,7 +46,7 @@ export default function OrderRows({ orders, onOpen }) {
         </table>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
         {orders.map((o) => (
           <button key={o.id} onClick={() => onOpen(o)} className="flex flex-col gap-2 rounded-2xl bg-white p-4 text-left shadow-[0_10px_30px_-20px_rgb(47_81_41/0.5)]">
             <span className="flex items-center justify-between gap-2">

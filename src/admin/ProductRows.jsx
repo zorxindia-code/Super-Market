@@ -7,7 +7,7 @@ const iconBtn = 'grid size-9 place-items-center rounded-lg transition'
 
 function Actions({ p, onEdit, onDelete }) {
   return (
-    <div className="flex gap-1.5">
+    <div className="flex shrink-0 gap-1.5">
       <button onClick={() => onEdit(p)} aria-label={`Edit ${p.name}`} className={`${iconBtn} bg-lime-light text-forest hover:bg-forest hover:text-white`}><Pencil size={16} /></button>
       <button onClick={() => onDelete(p)} aria-label={`Delete ${p.name}`} className={`${iconBtn} bg-red-50 text-red-600 hover:bg-red-600 hover:text-white`}><Trash2 size={16} /></button>
     </div>
@@ -72,7 +72,7 @@ export default function ProductRows({ products, onEdit, onDelete }) {
         </table>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
         <AnimatePresence initial={false}>
           {products.map((p) => (
             <motion.div key={p.id} {...anim} className="flex gap-3 rounded-2xl bg-white p-3 shadow-[0_10px_30px_-20px_rgb(47_81_41/0.5)]">
@@ -81,7 +81,8 @@ export default function ProductRows({ products, onEdit, onDelete }) {
                 <p className="flex items-center gap-1.5 truncate font-semibold text-ink">{p.name} {p.featured && <Star size={13} className="shrink-0 fill-amber-400 text-amber-400" />}</p>
                 <p className="text-xs text-ink/50">{p.category} · {p.unit}</p>
                 <Stock p={p} />
-                <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+                {/* wraps: the price and the two buttons don't fit on one line on a narrow phone */}
+                <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-1.5 pt-2">
                   <Price p={p} />
                   <Actions p={p} onEdit={onEdit} onDelete={onDelete} />
                 </div>

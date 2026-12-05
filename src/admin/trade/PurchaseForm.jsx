@@ -32,7 +32,7 @@ export default function PurchaseForm({ products, onSaved, onError }) {
   return (
     <Panel title="New purchase" sub="Stock bought from a supplier. Saving it adds the units to the shelf.">
       <form onSubmit={submit} className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Supplier" error={errors.supplier}>
             <input value={form.supplier} onChange={set('supplier')} maxLength={80} required className={box} />
           </Field>

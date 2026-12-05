@@ -40,7 +40,7 @@ export default function CounterSaleForm({ products, onSaved, onError }) {
       <form onSubmit={submit} className="space-y-4">
         <LineEditor products={products} lines={lines} setLines={setLines} errors={errors} />
         {errors.items && <p className="text-xs text-red-600">{errors.items}</p>}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Customer name (optional)" error={errors.customer}>
             <input value={customer} onChange={(e) => setCustomer(e.target.value)} maxLength={80} className={box} />
           </Field>

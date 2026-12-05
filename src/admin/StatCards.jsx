@@ -17,12 +17,13 @@ export default function StatCards({ stats }) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.06 }}
-          className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-[0_10px_30px_-20px_rgb(47_81_41/0.5)] sm:gap-4 sm:p-5"
+          className="flex items-center gap-2.5 rounded-2xl bg-white p-3.5 shadow-[0_10px_30px_-20px_rgb(47_81_41/0.5)] sm:gap-4 sm:p-5"
         >
-          <span className={`grid size-10 shrink-0 place-items-center rounded-xl sm:size-12 ${tone}`}><Icon size={20} /></span>
+          <span className={`grid size-9 shrink-0 place-items-center rounded-xl sm:size-12 ${tone}`}><Icon size={18} /></span>
           <span className="min-w-0">
-            <span className="block font-display text-xl font-bold text-forest-dark sm:text-2xl">{value}</span>
-            <span className="block truncate text-xs text-ink/55 sm:text-sm">{label}</span>
+            <span className="block font-display text-lg font-bold text-forest-dark sm:text-2xl">{value}</span>
+            {/* Wraps rather than truncates: "Categories" would read "Catego…" on a narrow phone */}
+            <span className="block text-xs leading-tight text-ink/55 sm:text-sm">{label}</span>
           </span>
         </motion.div>
       ))}
