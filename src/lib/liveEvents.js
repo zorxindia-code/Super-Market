@@ -3,8 +3,11 @@ let source = null
 let latest = 0
 const listeners = new Set()
 
+// Only when the data actually moved on: 'hello' also arrives on every reconnect (every ~20 s on
+// Vercel, where each check is a short request), and that alone must not make pages refetch
 const notify = (version) => {
-  if (version > latest) latest = version
+  if (!(version > latest)) return
+  latest = version
   listeners.forEach((fn) => fn(latest))
 }
 

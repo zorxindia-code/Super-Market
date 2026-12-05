@@ -8,7 +8,11 @@ describe('safely (server actions)', () => {
   })
   it('turns an unexpected failure into a friendly { error } instead of a 500', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(await safely('t', async () => { throw new Error('db down') })).toEqual({ error: SERVER_ERROR })
+    expect(await safely('t', async () => { throw new Error('db down') })).toEqual({ error: `${SERVER_ERROR} (t · Error)` })
+    // A Prisma-style code is shown, the error's own text (SQL, hosts) never is
+    const res = await safely('login', async () => { throw Object.assign(new Error("Can't reach db.internal:5432"), { code: 'P1001' }) })
+    expect(res.error).toMatch(/\(login · P1001\)$/)
+    expect(res.error).not.toMatch(/internal/)
   })
   it("lets Next's redirect signal through", async () => {
     const redirect = Object.assign(new Error('NEXT_REDIRECT'), { digest: 'NEXT_REDIRECT;replace;/admin;307;' })
