@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ExternalLink, LayoutDashboard, LogOut, Menu, Package, X } from 'lucide-react'
 import Logo from '../components/Logo.jsx'
 import { logout } from '../server/actions/auth.js'
+import { callAction } from '../lib/callAction.js'
 
 const NAV = [
   { label: 'Dashboard', icon: LayoutDashboard, active: true },
@@ -38,13 +39,19 @@ function SideNav({ onLogout, email }) {
 }
 
 /** Dashboard frame: fixed sidebar on desktop; top bar + slide-in menu on phones and tablets. */
+// If the logout call can't reach the server, still leave the dashboard
+const signOut = async () => {
+  const res = await callAction(logout)
+  if (res?.error) window.location.assign('/admin/login')
+}
+
 export default function AdminShell({ email, children }) {
   const [open, setOpen] = useState(false)
 
   return (
     <div className="min-h-svh bg-paper lg:pl-64">
       <aside className="fixed inset-y-0 left-0 hidden w-64 lg:block">
-        <SideNav onLogout={() => logout()} email={email} />
+        <SideNav onLogout={signOut} email={email} />
       </aside>
 
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-lime-light bg-white/90 px-4 py-3 backdrop-blur sm:px-6 lg:hidden">
@@ -59,7 +66,7 @@ export default function AdminShell({ email, children }) {
           <div className="fixed inset-0 z-50 lg:hidden">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} className="absolute inset-0 bg-ink/50" />
             <motion.div initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'spring', stiffness: 320, damping: 34 }} className="absolute inset-y-0 left-0 w-72 max-w-[85vw]">
-              <SideNav onLogout={() => logout()} email={email} />
+              <SideNav onLogout={signOut} email={email} />
               <button onClick={() => setOpen(false)} aria-label="Close menu" className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-white/15 text-white">
                 <X size={18} />
               </button>

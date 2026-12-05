@@ -12,10 +12,12 @@
     "db:seed": "node --env-file=.env --env-file=.env.local prisma/seed.mjs",
     "postinstall": "prisma generate",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "vercel-build": "node scripts/vercel-build.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
+    "@vercel/blob": "^2.9.0",
     "jose": "^6.2.19",
     "lenis": "^1.3.30",
     "lucide-react": "^1.87.0",

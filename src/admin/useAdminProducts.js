@@ -1,5 +1,6 @@
 import { useRouter } from 'next/navigation'
 import { deleteProduct, saveProduct } from '../server/actions/products.js'
+import { callAction } from '../lib/callAction.js'
 
 /**
  * Add / edit / delete through Server Actions. The list on screen is refetched afterwards, and
@@ -16,10 +17,10 @@ export function useAdminProducts() {
 
   const save = async (form, id) => {
     if (id) form.set('id', String(id))
-    return check(await saveProduct(form)).product
+    return check(await callAction(saveProduct, form)).product
   }
 
-  const remove = async (id) => check(await deleteProduct(id))
+  const remove = async (id) => check(await callAction(deleteProduct, id))
 
   return { save, remove }
 }

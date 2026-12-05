@@ -35,3 +35,10 @@ model Product {
 
   @@index([category])
 }
+
+// Failed admin logins per key ("ip:…" / "email:…"), shared by every server instance
+model LoginAttempt {
+  key   String   @id @db.VarChar(160)
+  count Int      @default(0)
+  start DateTime @default(now())
+}

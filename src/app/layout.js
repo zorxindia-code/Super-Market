@@ -7,7 +7,6 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '
 export const metadata = {
   title: { default: 'Fresh & Best Supermarket', template: '%s · Fresh & Best' },
   description: 'Fresh & Best Supermarket – fresh groceries delivered to your door.',
-  icons: { icon: '/favicon.svg' },
 }
 
 export const viewport = { themeColor: '#41693c' }

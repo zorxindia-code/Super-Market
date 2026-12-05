@@ -1,32 +1,41 @@
 import 'server-only'
 import { headers } from 'next/headers'
+import { prisma } from './db.js'
 
-// Failed logins per key, kept in this server's memory: 5 failures per 15 minutes
+// Failed logins: 5 per 15 minutes per key. Stored in Postgres, so it holds across every
+// server instance (on Vercel each request may run on a different one).
 const WINDOW = 15 * 60 * 1000
 const LIMIT = 5
-const fails = new Map()
-
-const live = (key) => {
-  const e = fails.get(key)
-  if (e && Date.now() - e.start > WINDOW) fails.delete(key)
-  return fails.get(key)
-}
 
 export async function clientIp() {
   const h = await headers()
-  return h.get('x-forwarded-for')?.split(',')[0].trim() || h.get('x-real-ip') || 'local'
+  // Vercel sets x-real-ip / x-forwarded-for itself; elsewhere put a proxy in front that does too
+  return h.get('x-real-ip') || h.get('x-forwarded-for')?.split(',')[0].trim() || 'local'
 }
 
-/** True when any of these keys (IP, email) has used up its tries. */
-export const isLimited = (keys) => keys.some((k) => (live(k)?.count ?? 0) >= LIMIT)
+const since = () => new Date(Date.now() - WINDOW)
 
-export function recordFail(keys) {
-  for (const k of keys) {
-    const e = live(k) ?? { start: Date.now(), count: 0 }
-    e.count++
-    fails.set(k, e)
+/** True when any of these keys (IP, email) has used up its tries in the current window. */
+export async function isLimited(keys) {
+  const hit = await prisma.loginAttempt.findFirst({
+    where: { key: { in: keys }, count: { gte: LIMIT }, start: { gt: since() } },
+    select: { key: true },
+  })
+  return Boolean(hit)
+}
+
+export async function recordFail(keys) {
+  for (const key of keys) {
+    const row = await prisma.loginAttempt.findUnique({ where: { key } })
+    if (!row || row.start <= since()) {
+      // first failure, or the old window ran out: start counting again
+      await prisma.loginAttempt.upsert({ where: { key }, create: { key, count: 1 }, update: { count: 1, start: new Date() } })
+    } else {
+      await prisma.loginAttempt.update({ where: { key }, data: { count: { increment: 1 } } })
+    }
   }
-  if (fails.size > 10000) fails.clear() // never let the table grow without bound
+  // Tidy up rows from long-finished windows now and then
+  if (Math.random() < 0.05) await prisma.loginAttempt.deleteMany({ where: { start: { lt: since() } } })
 }
 
-export const clearFails = (keys) => keys.forEach((k) => fails.delete(k))
+export const clearFails = (keys) => prisma.loginAttempt.deleteMany({ where: { key: { in: keys } } })

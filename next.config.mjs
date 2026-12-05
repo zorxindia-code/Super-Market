@@ -17,6 +17,10 @@ const nextConfig = {
     // Client router cache: pages already visited/prefetched are reused instead of asking the server again
     staleTimes: { dynamic: 60, static: 300 },
   },
+  // Browsers ask for /favicon.ico on their own; serve the SVG logo instead of a 404
+  async rewrites() {
+    return [{ source: '/favicon.ico', destination: '/favicon.svg' }]
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },

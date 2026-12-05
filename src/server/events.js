@@ -20,12 +20,14 @@ export function productsChanged(at = Date.now()) {
 
 /** LISTEN to Postgres; reconnects with back-off if the connection drops. */
 export function startDbListener() {
-  if (state.started || !process.env.DATABASE_URL) return
+  // LISTEN needs a direct connection: a pooled (PgBouncer) URL like Neon's -pooler one can't deliver notifications
+  const url = process.env.DIRECT_URL || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL
+  if (state.started || !url) return
   state.started = true
   let delay = 1000
 
   const connect = async () => {
-    const client = new pg.Client({ connectionString: process.env.DATABASE_URL })
+    const client = new pg.Client({ connectionString: url })
     const retry = () => {
       if (state.client !== client) return
       state.client = null

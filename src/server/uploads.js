@@ -1,8 +1,7 @@
 import 'server-only'
-import fs from 'node:fs/promises'
-import path from 'node:path'
 import crypto from 'node:crypto'
-import { MAX_UPLOAD_BYTES, UPLOAD_DIR } from './config.js'
+import { MAX_UPLOAD_BYTES } from './config.js'
+import { deleteFile, storeFile } from './storage.js'
 
 // Allowed image types, with the file signature ("magic bytes") each must start with
 export const TYPES = {
@@ -23,13 +22,10 @@ export async function saveImage(file) {
   const bytes = Buffer.from(await file.arrayBuffer())
   if (bytes.length < 12 || !type.ok(bytes)) return { error: 'That file is not a valid image' }
   const name = crypto.randomUUID() + type.ext
-  await fs.mkdir(UPLOAD_DIR, { recursive: true })
-  await fs.writeFile(path.join(UPLOAD_DIR, name), bytes, { flag: 'wx' })
-  return { url: `/uploads/${name}` }
+  return { url: await storeFile(name, bytes, file.type) }
 }
 
-/** Deletes one of our uploaded files (never anything outside the upload folder). */
+/** Deletes one of our uploaded photos (local file or Vercel Blob). Never throws. */
 export function removeImage(url) {
-  if (!url?.startsWith('/uploads/')) return
-  fs.unlink(path.join(UPLOAD_DIR, path.basename(url))).catch(() => {})
+  deleteFile(url).catch(() => {})
 }

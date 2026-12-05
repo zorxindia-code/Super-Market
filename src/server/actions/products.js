@@ -4,6 +4,7 @@ import { refresh } from 'next/cache'
 import { prisma } from '../db.js'
 import { getAdmin } from '../session.js'
 import { productsChanged } from '../events.js'
+import { safely } from '../safe.js'
 import { PRODUCT_SELECT, toPlain } from '../products.js'
 import { removeImage, saveImage } from '../uploads.js'
 import { PRODUCT_FIELDS, fieldErrors, idSchema, productSchema } from '../validation.js'
@@ -22,6 +23,10 @@ function refreshShop() {
 
 /** Add (no id) or edit a product. Returns { product } or { error, fields }. */
 export async function saveProduct(formData) {
+  return safely('saveProduct', () => save(formData))
+}
+
+async function save(formData) {
   if (!(await getAdmin())) return DENIED
 
   const id = formData.get('id') ? idSchema.safeParse(formData.get('id')) : null
@@ -35,17 +40,24 @@ export async function saveProduct(formData) {
 
   const file = formData.get('image')
   let image = existing?.image
+  let uploaded = null
   if (file && typeof file === 'object' && file.size > 0) {
     const saved = await saveImage(file)
     if (saved.error) return { error: saved.error, fields: { image: saved.error } }
-    image = saved.url
+    image = uploaded = saved.url
   }
   if (!image) return { error: 'Please add a photo', fields: { image: 'Please add a photo' } }
 
   const data = { ...parsed.data, image }
-  const product = existing
-    ? await prisma.product.update({ where: { id: existing.id }, data, select: PRODUCT_SELECT })
-    : await prisma.product.create({ data, select: PRODUCT_SELECT })
+  let product
+  try {
+    product = existing
+      ? await prisma.product.update({ where: { id: existing.id }, data, select: PRODUCT_SELECT })
+      : await prisma.product.create({ data, select: PRODUCT_SELECT })
+  } catch (e) {
+    removeImage(uploaded) // don't leave an orphan photo behind
+    throw e
+  }
   if (existing && existing.image !== image) removeImage(existing.image)
 
   refreshShop()
@@ -53,6 +65,10 @@ export async function saveProduct(formData) {
 }
 
 export async function deleteProduct(rawId) {
+  return safely('deleteProduct', () => remove(rawId))
+}
+
+async function remove(rawId) {
   if (!(await getAdmin())) return DENIED
   const id = idSchema.safeParse(rawId)
   if (!id.success) return { error: 'Unknown product' }

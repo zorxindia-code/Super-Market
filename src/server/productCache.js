@@ -3,9 +3,10 @@ import { bus } from './events.js'
 /**
  * In-memory cache for product reads (search pages, stats). Each entry is a promise, so many
  * visitors asking the same thing at once share one database query. Cleared the moment a
- * 'products' event arrives, so it is never stale; the 10-minute TTL is only a safety net.
+ * 'products' event arrives, so it is never stale; the TTL (10 min, 1 min on Vercel) is only a safety net.
  */
-const TTL = 10 * 60 * 1000
+// Shorter on Vercel, where an idle instance may miss events while it is paused
+const TTL = (process.env.VERCEL ? 60 : 600) * 1000
 const MAX = 500
 const g = globalThis
 const store = g.__fbProductCache ?? (g.__fbProductCache = new Map())

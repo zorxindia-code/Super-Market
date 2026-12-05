@@ -12,6 +12,14 @@ docker compose up -d --build
 
 The site is on http://localhost:3100 and the admin is at http://localhost:3100/admin.
 
+## Deploy on Vercel (Neon + Blob)
+
+1. In the Vercel project, open **Storage** and add a **Neon** Postgres database.
+   It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+2. In **Storage**, add a **Blob** store with **public** access. It sets `BLOB_READ_WRITE_TOKEN`, and photos are stored there.
+3. In **Settings → Environment Variables**, add `JWT_SECRET` (32+ random characters), `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters).
+4. Redeploy. `npm run vercel-build` creates the tables, the admin and the change trigger, then builds the app.
+
 ## Develop locally
 
 ```sh

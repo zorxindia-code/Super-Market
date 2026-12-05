@@ -5,6 +5,9 @@ import { motion } from 'motion/react'
 import { Eye, EyeOff, LoaderCircle, Lock, Mail, ShieldCheck } from 'lucide-react'
 import Logo from '../../components/Logo.jsx'
 import { login } from '../../server/actions/auth.js'
+import { callAction } from '../../lib/callAction.js'
+
+const safeLogin = (prev, formData) => callAction(login, prev, formData)
 import { img } from '../../data/images.js'
 
 const input =
@@ -12,7 +15,7 @@ const input =
 
 /** The login form posts straight to the login Server Action; on success the server redirects to /admin. */
 export default function AdminLogin() {
-  const [state, action, busy] = useActionState(login, null)
+  const [state, action, busy] = useActionState(safeLogin, null)
   const [email, setEmail] = useState('')
   const [show, setShow] = useState(false)
   const error = state?.error
