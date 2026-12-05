@@ -29,6 +29,8 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Set it to store photos on Cloudinary instead of the uploads volume
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-}
     volumes:
       - uploads:/app/uploads
     ports:

@@ -16,7 +16,13 @@ The site is on http://localhost:3100 and the admin is at http://localhost:3100/a
 
 1. In the Vercel project, open **Storage** and add a **Neon** Postgres database.
    It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
-2. In **Storage**, add a **Blob** store with **public** access. It sets `BLOB_READ_WRITE_TOKEN`, and photos are stored there.
+2. Add somewhere for product photos to live, because Vercel's own disk is read-only:
+   - **Cloudinary** (what this project uses): add `CLOUDINARY_URL` in **Settings → Environment Variables**,
+     in the form `cloudinary://<api_key>:<api_secret>@<cloud_name>` (copy it from the Cloudinary dashboard).
+     Photos go into a folder named `SuperMarket`.
+   - Or, in **Storage**, add a **Blob** store with **public** access. It sets `BLOB_READ_WRITE_TOKEN`.
+
+   Without one of these, saving a product with a photo fails, because the file cannot be written to disk.
 3. In **Settings → Environment Variables**, add `JWT_SECRET` (32+ random characters), `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters).
 4. Redeploy. `npm run vercel-build` creates the tables, the admin and the change trigger, then builds the app.
 
