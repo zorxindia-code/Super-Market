@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'motion/react'
-import { Database, ExternalLink, LayoutDashboard, LogOut, Menu, Package, PackagePlus, ShoppingBag, Store, X } from 'lucide-react'
+import { ExternalLink, LayoutDashboard, LogOut, Menu, Package, PackagePlus, ShoppingBag, Store, X } from 'lucide-react'
 import Logo from '../components/Logo.jsx'
 import { logout } from '../server/actions/auth.js'
 import { callAction } from '../lib/callAction.js'
@@ -15,7 +15,6 @@ const NAV = [
   { label: 'Orders', icon: ShoppingBag, href: '/admin/orders' },
   { label: 'Sales', icon: Store, href: '/admin/sales' },
   { label: 'Purchases', icon: PackagePlus, href: '/admin/purchases' },
-  { label: 'Database', icon: Database, href: '/admin/database' },
 ]
 
 function SideNav({ onLogout, email }) {
