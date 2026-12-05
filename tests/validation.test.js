@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { fieldErrors, idSchema, loginSchema, productSchema } from '../src/server/validation.js'
 
-const good = { name: 'Mango', unit: '1 kg', price: '7.95', mrp: '9.70', category: 'Fruits', tag: '', featured: 'true' }
+const good = { name: 'Mango', unit: '1 kg', price: '7.95', mrp: '9.70', category: 'Fruits', tag: '', featured: 'true', stock: '25' }
 
 describe('productSchema', () => {
   it('coerces form strings into the stored shape', () => {
-    expect(productSchema.parse(good)).toEqual({ name: 'Mango', unit: '1 kg', price: 7.95, mrp: 9.7, category: 'Fruits', tag: null, featured: true })
+    expect(productSchema.parse(good)).toEqual({ name: 'Mango', unit: '1 kg', price: 7.95, mrp: 9.7, category: 'Fruits', tag: null, featured: true, stock: 25 })
   })
   it('rejects a price above the MRP, on the mrp field', () => {
     const r = productSchema.safeParse({ ...good, price: '12' })
@@ -18,8 +18,9 @@ describe('productSchema', () => {
     expect(productSchema.safeParse({ ...good, price: '0' }).success).toBe(false)
     expect(productSchema.safeParse({ ...good, price: '-5' }).success).toBe(false)
   })
-  it('rejects unknown categories and extra fields', () => {
-    expect(productSchema.safeParse({ ...good, category: 'Weapons' }).success).toBe(false)
+  it('rejects a missing or overlong category and extra fields (unknown names are checked against the database on save)', () => {
+    expect(productSchema.safeParse({ ...good, category: ' ' }).success).toBe(false)
+    expect(productSchema.safeParse({ ...good, category: 'x'.repeat(41) }).success).toBe(false)
     expect(productSchema.safeParse({ ...good, role: 'ADMIN' }).success).toBe(false)
   })
 })

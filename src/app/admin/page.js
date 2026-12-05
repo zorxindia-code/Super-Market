@@ -1,14 +1,14 @@
 import { redirect } from 'next/navigation'
-import AdminDashboard from '../../views/admin/AdminDashboard.jsx'
+import AdminOverview from '../../views/admin/AdminOverview.jsx'
 import { getAdmin } from '../../server/session.js'
-import { getStats } from '../../server/products.js'
+import { getDashboard } from '../../server/sales.js'
 import { currentVersion } from '../../server/events.js'
 
-// Checked on the server for every request: no session, no dashboard (and no product data sent)
+// Checked on the server for every request: no session, no dashboard (and no sales data sent)
 export default async function AdminPage() {
   const admin = await getAdmin()
   if (!admin) redirect('/admin/login')
   const version = currentVersion()
-  const stats = await getStats()
-  return <AdminDashboard admin={{ email: admin.email }} stats={{ ...stats, version }} />
+  const data = await getDashboard()
+  return <AdminOverview admin={{ email: admin.email }} data={data} version={version} />
 }

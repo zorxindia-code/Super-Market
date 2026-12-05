@@ -1,0 +1,27 @@
+// Stock bought from a supplier: saving it adds every line's units to the shelf
+model Purchase {
+  id            Int            @id @default(autoincrement())
+  supplier      String         @db.VarChar(80)
+  supplierPhone String?        @db.VarChar(20)
+  invoiceNo     String?        @db.VarChar(40)
+  note          String?        @db.VarChar(200)
+  total         Decimal        @db.Decimal(10, 2) // what the shop paid, AED
+  createdAt     DateTime       @default(now())
+  items         PurchaseItem[]
+
+  @@index([createdAt])
+}
+
+model PurchaseItem {
+  id         Int      @id @default(autoincrement())
+  purchaseId Int
+  purchase   Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  productId  Int?
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name       String   @db.VarChar(80)
+  qty        Int
+  cost       Decimal  @db.Decimal(10, 2) // cost price per unit, AED
+
+  @@index([purchaseId])
+  @@index([productId])
+}

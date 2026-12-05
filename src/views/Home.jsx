@@ -13,10 +13,10 @@ const Contact = lazy(() => import('../sections/landing/Contact.jsx'))
 const Placeholder = () => <div className="min-h-[60vh]" />
 
 /** One page, in the same order as the navbar: Home → Shop → About → Contact. */
-export default function Home() {
+export default function Home({ heroProducts }) {
   return (
     <>
-      <Hero />
+      <Hero products={heroProducts} />
       <CategoryTicker />
       <Categories />
       <Suspense fallback={<Placeholder />}>

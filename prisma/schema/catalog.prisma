@@ -1,0 +1,30 @@
+// Shop categories (the admin can add more). Products keep the category name.
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique @db.VarChar(40)
+  image     String?   @db.VarChar(300) // photo on the home page's category tiles
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model Product {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(80)
+  unit      String   @db.VarChar(40)
+  price     Decimal  @db.Decimal(10, 2) // AED
+  mrp       Decimal  @db.Decimal(10, 2) // AED
+  category  String   @db.VarChar(40) // the Category's name (renaming a category renames it here)
+  image     String   @db.VarChar(300)
+  tag       String?  @db.VarChar(20)
+  featured  Boolean  @default(false)
+  stock     Int      @default(50) // units on the shelf; checkout lowers it
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  categoryRef   Category       @relation(fields: [category], references: [name], onUpdate: Cascade, onDelete: Restrict)
+  orderItems    OrderItem[]
+  saleItems     SaleItem[]
+  purchaseItems PurchaseItem[]
+
+  @@index([category])
+}

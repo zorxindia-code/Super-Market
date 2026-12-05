@@ -46,3 +46,21 @@ npm run dev
 - The browser waits until typing pauses for 300 ms before searching (debounce).
 - A newer search cancels the older one (AbortController), and requests time out after 8 s.
 - The products page renders the first 12 products on the server, so it shows them right away.
+
+## Database tables
+
+The schema is split by area in `prisma/schema/`. The admin's **Database** page (`/admin/database`) shows every table live:
+its columns and Postgres types, keys, links, row count and newest rows. Password hashes are never shown.
+
+| Table | Prisma model | What it holds |
+|---|---|---|
+| admin | `Admin` | Dashboard logins (scrypt password hashes) |
+| users | `User` | Customers, made from the phone number at checkout or the till (no customer login) |
+| category | `Category` | Shop categories and their photos; products link to one by name |
+| products | `Product` | Everything on sale, prices in AED, stock on the shelf |
+| orders | `Order` + `OrderItem` | Online cash-on-delivery orders, linked to their customer |
+| sales | `Sale` + `SaleItem` | Money taken: one per delivered order, one per counter sale (Admin → Sales) |
+| purchase | `Purchase` + `PurchaseItem` | Stock bought from suppliers at cost price; saving adds the units to stock (Admin → Purchases) |
+
+`npm run db:push` first runs `prisma/prepush.mjs`, which makes sure every category a product uses exists
+(products link to categories). The seed then fills in category photos and gives older orders their customer and sale.

@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { LoaderCircle, Save, X } from 'lucide-react'
 import ImagePicker from './ImagePicker.jsx'
-import { CATEGORIES } from '../data/products.js'
+import CategorySelect from './CategorySelect.jsx'
 import { useLockScroll } from '../hooks/useLockScroll.js'
 
-const EMPTY = { name: '', unit: '', price: '', mrp: '', category: 'Fruits', tag: '', featured: false }
+const EMPTY = { name: '', unit: '', price: '', mrp: '', category: 'Fruits', tag: '', featured: false, stock: '50' }
 const box = 'mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-forest focus:ring-4 focus:ring-forest/10'
 
 function Field({ label, error, children }) {
@@ -19,8 +19,8 @@ function Field({ label, error, children }) {
 }
 
 /** Add / edit panel: slides in from the right on desktop, full screen on phones. */
-export default function ProductForm({ product, onSave, onClose }) {
-  const [values, setValues] = useState(product ? { ...EMPTY, ...product, tag: product.tag || '' } : EMPTY)
+export default function ProductForm({ product, categories, onSave, onClose }) {
+  const [values, setValues] = useState(product ? { ...EMPTY, ...product, tag: product.tag || '' } : { ...EMPTY, category: categories[0] ?? '' })
   const [file, setFile] = useState(null)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
@@ -65,16 +65,19 @@ export default function ProductForm({ product, onSave, onClose }) {
           <ImagePicker current={product?.image} file={file} onFile={setFile} error={errors.image} />
           <Field label="Product name" error={errors.name}><input required maxLength={80} value={values.name} onChange={set('name')} className={cls('name')} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Category" error={errors.category}>
-              <select value={values.category} onChange={set('category')} className={cls('category')}>
-                {CATEGORIES.map((c) => <option key={c.name}>{c.name}</option>)}
-              </select>
-            </Field>
+            <div>
+              <span className="text-sm font-medium text-ink/80">Category</span>
+              <CategorySelect className="mt-1.5" value={values.category} options={categories} invalid={!!errors.category} onChange={(c) => setValues((v) => ({ ...v, category: c }))} />
+              {errors.category && <span className="mt-1 block text-xs text-red-600">{errors.category}</span>}
+            </div>
             <Field label="Unit" error={errors.unit}><input required maxLength={40} placeholder="1 kg" value={values.unit} onChange={set('unit')} className={cls('unit')} /></Field>
             <Field label="Price (AED)" error={errors.price}><input required type="number" min="0.05" max="100000" step="0.01" inputMode="decimal" value={values.price} onChange={set('price')} className={cls('price')} /></Field>
             <Field label="MRP (AED)" error={errors.mrp}><input required type="number" min="0.05" max="100000" step="0.01" inputMode="decimal" value={values.mrp} onChange={set('mrp')} className={cls('mrp')} /></Field>
           </div>
-          <Field label="Tag (optional)" error={errors.tag}><input maxLength={20} placeholder="Fresh, Best seller…" value={values.tag} onChange={set('tag')} className={cls('tag')} /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Stock (units)" error={errors.stock}><input required type="number" min="0" max="100000" step="1" inputMode="numeric" value={values.stock} onChange={set('stock')} className={cls('stock')} /></Field>
+            <Field label="Tag (optional)" error={errors.tag}><input maxLength={20} placeholder="Fresh, Best seller…" value={values.tag} onChange={set('tag')} className={cls('tag')} /></Field>
+          </div>
           <label className="flex cursor-pointer items-center justify-between rounded-xl bg-paper px-4 py-3">
             <span><span className="block text-sm font-medium text-ink/80">Featured product</span><span className="text-xs text-ink/50">Highlight it in the shop</span></span>
             <input type="checkbox" checked={values.featured} onChange={set('featured')} className="peer sr-only" />

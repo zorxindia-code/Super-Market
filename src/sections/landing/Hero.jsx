@@ -1,7 +1,7 @@
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { motion } from 'motion/react'
 import { getLenis } from '../../hooks/useLenis.js'
-import { slides } from './hero/slides.js'
+import { makeSlides } from './hero/slides.js'
 import { toProgress, useHeroScroll } from './hero/useHeroScroll.js'
 import { useCarryTarget } from './hero/useCarryTarget.js'
 import { useShopAnchor } from './hero/useShopAnchor.js'
@@ -16,8 +16,10 @@ import ShopPicks from './hero/ShopPicks.jsx'
  * One pinned scroll stage:
  * big FRESH & BEST (no navbar) → logo flies into the navbar → products swap (colour + text change)
  * → the last product shrinks into the Shop row, and 3 more products + View More appear around it.
+ * `products` come from the database (see src/server/homeProducts.js).
  */
-export default function Hero() {
+export default function Hero({ products = [] }) {
+  const slides = useMemo(() => makeSlides(products), [products])
   const ref = useRef(null)
   const stageRef = useRef(null)
   const deckRef = useRef(null)
@@ -51,7 +53,7 @@ export default function Hero() {
 
         <HeroText slides={slides} index={s.index} position={s.position} goTo={goTo} opacity={s.textOpacity} y={s.textY} textRef={textRef} />
 
-        <ShopPicks p={s.p} appear={s.shopIn} slotRef={slotRef} />
+        <ShopPicks p={s.p} appear={s.shopIn} slotRef={slotRef} products={products} />
 
         {/* Products: right of the text, then shrunk into the empty slot of the Shop row */}
         {/* Moved with transforms only (no left/top), so the page never re-lays out while scrolling */}

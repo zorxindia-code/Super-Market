@@ -1,0 +1,60 @@
+// A customer, made or updated from the phone number at checkout or the till (customers don't log in).
+// phone is digits only (see src/lib/phone.js), so one number is always one customer.
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(80)
+  phone     String   @unique @db.VarChar(20)
+  address   String?  @db.VarChar(200) // none for walk-in customers
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  orders    Order[]
+  sales     Sale[]
+}
+
+// Where an order is. The admin moves it along; cancelling puts the items back on the shelf.
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PACKED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+// A customer's checkout (cash on delivery). Totals are AED.
+model Order {
+  id        Int         @id @default(autoincrement())
+  status    OrderStatus @default(PENDING)
+  userId    Int?
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sale      Sale?
+  customer  String      @db.VarChar(80)
+  phone     String      @db.VarChar(20)
+  address   String      @db.VarChar(200)
+  subtotal  Decimal     @db.Decimal(10, 2)
+  delivery  Decimal     @db.Decimal(10, 2)
+  total     Decimal     @db.Decimal(10, 2)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @default(now()) @updatedAt
+  items     OrderItem[]
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([userId])
+}
+
+// One line of an order. Name, category and price are copied, so sales history survives product edits and deletes.
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String   @db.VarChar(80)
+  category  String   @db.VarChar(40)
+  price     Decimal  @db.Decimal(10, 2)
+  qty       Int
+
+  @@index([orderId])
+  @@index([productId])
+}

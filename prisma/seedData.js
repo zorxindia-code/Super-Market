@@ -32,3 +32,15 @@ export const SEED_PRODUCTS = [
   { name: 'Cleaning Essentials Kit', unit: '4 items', price: 22, mrp: 26.4, category: 'Home & Care', image: u('1583947215259-38e31be8751f') },
   { name: 'Natural Skin Care Set', unit: '5 items', price: 39.6, mrp: 52.8, category: 'Home & Care', image: u('1612817288484-6f916006741a'), tag: 'New' },
 ]
+
+// Starting categories (in shop order) with the photo shown for each
+export const SEED_CATEGORIES = [
+  { name: 'Fruits', image: u('1619566636858-adf3ef46400b') },
+  { name: 'Vegetables', image: u('1557844352-761f2565b576') },
+  { name: 'Dairy & Eggs', image: u('1550583724-b2692b85b150') },
+  { name: 'Meat & Fish', image: u('1607623814075-e51df1bdc82f') },
+  { name: 'Bakery', image: u('1509440159596-0249088772ff') },
+  { name: 'Staples', image: u('1586201375761-83865001e31c') },
+  { name: 'Snacks & Drinks', image: u('1558961363-fa8fdf82db35') },
+  { name: 'Home & Care', image: u('1612817288484-6f916006741a') },
+]

@@ -1,0 +1,61 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+// An in-memory stand-in for the two tables the order touches
+let stock
+const created = []
+const tx = {
+  product: {
+    findMany: vi.fn(async ({ where }) =>
+      where.id.in.filter((id) => id in stock).map((id) => ({ id, name: `P${id}`, category: 'Fruits', price: '7.95', stock: stock[id] })),
+    ),
+    updateMany: vi.fn(async ({ where, data }) => {
+      if (stock[where.id] < where.stock.gte) return { count: 0 }
+      stock[where.id] -= data.stock.decrement
+      return { count: 1 }
+    }),
+  },
+  order: { create: vi.fn(async ({ data }) => (created.push(data), { id: created.length })) },
+  user: { upsert: vi.fn(async () => ({ id: 7 })) },
+}
+vi.mock('../src/server/db.js', () => ({
+  prisma: {
+    // A failed transaction rolls back: restore the stock as it was
+    $transaction: async (fn) => {
+      const before = { ...stock }
+      try { return await fn(tx) } catch (e) { stock = before; throw e }
+    },
+  },
+}))
+const { createOrder } = await import('../src/server/orders.js')
+
+const details = { customer: 'Sara', phone: '+971 50 123 4567', address: 'Villa 4, Al Barsha' }
+
+beforeEach(() => {
+  stock = { 1: 5, 2: 1 }
+  created.length = 0
+})
+
+describe('createOrder', () => {
+  it('prices from the database, merges repeat lines, adds delivery under AED 100 and takes stock', async () => {
+    const res = await createOrder({ ...details, items: [{ id: 1, qty: 2 }, { id: 1, qty: 1 }] })
+    expect(res).toEqual({ order: { id: 1, total: 33.85 } }) // 3 × 7.95 + 10 delivery
+    expect(stock[1]).toBe(2)
+    expect(created[0]).toMatchObject({ subtotal: 23.85, delivery: 10, total: 33.85, userId: 7 })
+    // The customer is found by phone, with their latest name and address
+    expect(tx.user.upsert).toHaveBeenCalledWith(expect.objectContaining({ where: { phone: '+971501234567' }, update: { name: 'Sara', address: 'Villa 4, Al Barsha' } }))
+    expect(created[0].items.create).toEqual([{ productId: 1, name: 'P1', category: 'Fruits', price: '7.95', qty: 3 }])
+  })
+  it('refuses more than is left and leaves every product untouched', async () => {
+    const res = await createOrder({ ...details, items: [{ id: 1, qty: 1 }, { id: 2, qty: 2 }] })
+    expect(res.error).toBe('Only 1 left of P2.')
+    expect(stock).toEqual({ 1: 5, 2: 1 })
+    expect(created).toHaveLength(0)
+  })
+  it('says when a product was removed from the shop', async () => {
+    expect((await createOrder({ ...details, items: [{ id: 9, qty: 1 }] })).error).toMatch(/no longer sold/)
+  })
+  it('checks the customer details and the cart', async () => {
+    const res = await createOrder({ customer: 'S', phone: 'call me', address: '', items: [] })
+    expect(Object.keys(res.fields)).toEqual(expect.arrayContaining(['customer', 'phone', 'address', 'items']))
+  })
+})

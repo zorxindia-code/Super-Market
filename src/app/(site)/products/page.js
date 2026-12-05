@@ -1,5 +1,6 @@
 import Products from '../../../views/Products.jsx'
 import { searchProducts } from '../../../server/products.js'
+import { getCategories } from '../../../server/categories.js'
 
 export const metadata = { title: 'Our Products' }
 
@@ -9,6 +10,6 @@ export const metadata = { title: 'Our Products' }
  */
 export default async function ProductsPage({ searchParams }) {
   const { category } = await searchParams
-  const initial = await searchProducts({ category, limit: 12 })
-  return <Products key={category ?? 'All'} initial={initial} initialCategory={category ?? 'All'} />
+  const [initial, categories] = await Promise.all([searchProducts({ category, limit: 12 }), getCategories()])
+  return <Products key={category ?? 'All'} initial={initial} initialCategory={category ?? 'All'} categories={categories} />
 }

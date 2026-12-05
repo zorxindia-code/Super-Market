@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "oxlint",
-    "db:push": "prisma db push",
+    "db:push": "node --env-file-if-exists=.env --env-file-if-exists=.env.local prisma/prepush.mjs && prisma db push",
     "db:seed": "node --env-file=.env --env-file=.env.local prisma/seed.mjs",
     "postinstall": "prisma generate",
     "test": "vitest run",
@@ -41,6 +41,6 @@
     "vitest": "^5.1.2"
   },
   "prisma": {
-    "schema": "prisma/schema.prisma"
+    "schema": "prisma/schema"
   }
 }

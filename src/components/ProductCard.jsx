@@ -13,6 +13,7 @@ export default function ProductCard({ product }) {
   const [loaded, setLoaded] = useState(false)
   const photo = useRef(null)
   const off = discount(product)
+  const soldOut = product.stock === 0
   useEffect(() => {
     if (photo.current?.complete) setLoaded(true) // already cached: skip the shimmer
   }, [])
@@ -67,6 +68,9 @@ export default function ProductCard({ product }) {
           <span className="block font-display text-lg font-bold text-tangerine sm:text-xl lg:text-2xl">{formatPrice(product.price)}</span>
           {product.mrp > product.price && <span className="text-xs text-zinc-400 line-through sm:text-sm">{formatPrice(product.mrp)}</span>}
         </p>
+        {soldOut ? (
+          <span className="shrink-0 rounded-full bg-paper px-3 py-2 text-xs font-semibold text-ink/50">Sold out</span>
+        ) : (
         <motion.button
           whileTap={{ scale: 0.85 }}
           onClick={onAdd}
@@ -79,6 +83,7 @@ export default function ProductCard({ product }) {
             </motion.span>
           </AnimatePresence>
         </motion.button>
+        )}
       </div>
     </motion.article>
   )

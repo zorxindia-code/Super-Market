@@ -14,6 +14,10 @@ const STATEMENTS = [
    FOR EACH STATEMENT EXECUTE FUNCTION notify_products_changed()`,
   `CREATE TRIGGER products_truncated AFTER TRUNCATE ON "Product"
    FOR EACH STATEMENT EXECUTE FUNCTION notify_products_changed()`,
+  // Categories feed the same lists (shop filters, admin menus), so they send the same event
+  `DROP TRIGGER IF EXISTS categories_changed ON "Category"`,
+  `CREATE TRIGGER categories_changed AFTER INSERT OR UPDATE OR DELETE ON "Category"
+   FOR EACH STATEMENT EXECUTE FUNCTION notify_products_changed()`,
 ]
 
 /** Installs (or refreshes) the trigger. Safe to run on every start. */

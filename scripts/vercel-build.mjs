@@ -16,6 +16,7 @@ for (const name of ['JWT_SECRET', 'ADMIN_EMAIL', 'ADMIN_PASSWORD']) {
   }
 }
 
+run('node prisma/prepush.mjs', { DATABASE_URL: direct })
 run('npx prisma db push --skip-generate', { DATABASE_URL: direct })
 run('node prisma/seed.mjs', { DATABASE_URL: direct })
 run('npx next build')

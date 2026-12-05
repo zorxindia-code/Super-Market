@@ -20,22 +20,6 @@ model Admin {
   createdAt    DateTime @default(now())
 }
 
-model Product {
-  id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(80)
-  unit      String   @db.VarChar(40)
-  price     Decimal  @db.Decimal(10, 2) // AED
-  mrp       Decimal  @db.Decimal(10, 2) // AED
-  category  String   @db.VarChar(40)
-  image     String   @db.VarChar(300)
-  tag       String?  @db.VarChar(20)
-  featured  Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([category])
-}
-
 // Failed admin logins per key ("ip:…" / "email:…"), shared by every server instance
 model LoginAttempt {
   key   String   @id @db.VarChar(160)

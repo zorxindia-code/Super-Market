@@ -27,6 +27,22 @@ describe('searchProducts', () => {
     expect(args.where.OR).toContainEqual({ name: { contains: 'apple', mode: 'insensitive' } })
     expect(args).toMatchObject({ skip: 12, take: 12, orderBy: { id: 'desc' } })
   })
+  it('matches one or two letters only at the start of a word in the name', async () => {
+    await searchProducts({ q: 'Ea' })
+    const args = findMany.mock.calls[0][0]
+    expect(args.where.OR).toEqual([
+      { name: { startsWith: 'Ea', mode: 'insensitive' } },
+      { name: { contains: ' Ea', mode: 'insensitive' } },
+    ])
+  })
+  it('prefix-matches in the built-in list too', async () => {
+    findMany.mockRejectedValueOnce(new Error('connection refused'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const res = await searchProducts({ q: 'ap', limit: 48 })
+    expect(res.items.length).toBeGreaterThan(0)
+    expect(res.items.every((p) => /(^| )ap/.test(p.name.toLowerCase()))).toBe(true)
+    expect(res.items.some((p) => p.name === 'Queen Pineapple')).toBe(false) // "ap" inside a word
+  })
   it('replaces bad input with safe defaults', async () => {
     await searchProducts({ category: 'Nope', limit: '9999', offset: '-5', sort: 'x' })
     const args = findMany.mock.calls[0][0]

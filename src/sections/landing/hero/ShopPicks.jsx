@@ -1,16 +1,17 @@
 import { memo } from 'react'
 import { motion, useTransform } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
-import { PRODUCTS, formatPrice } from '../../../data/products.js'
+import { formatPrice } from '../../../data/products.js'
 import { img } from '../../../data/images.js'
 import { navigate } from '../../../lib/nav.js'
 import { showCategory } from '../../../lib/shopFilter.js'
 import { P } from './useHeroScroll.js'
+import { PICK_IDS } from './heroIds.js'
+import { pick } from './slides.js'
 
-const byId = (id) => PRODUCTS.find((p) => p.id === id)
 // Row order; null is the gap the hero's last product fills. It sits right under where that
 // product is in the hero (3rd on desktop, bottom-left on phones), so the product just slides down.
-const ROW = [1, 3, null, 7].map((id) => id && byId(id))
+const ROW_IDS = [PICK_IDS[0], PICK_IDS[1], null, PICK_IDS[2]]
 
 // Fades in with the scroll, and can't be clicked while still invisible. It is made visible (still
 // transparent) at P.preload, while the screen is still, so its photo is drawn before it fades in
@@ -46,7 +47,7 @@ function PickCard({ product: p, order, progress }) {
 }
 
 /** Shop row the hero's last product drops into: heading, 3 more products, and View More. */
-function ShopPicks({ p, appear, slotRef }) {
+function ShopPicks({ p, appear, slotRef, products }) {
   const headingY = useTransform(appear, [0, 1], [30, 0])
   const more = useAppear(P.more, p)
   let order = 0
@@ -59,13 +60,11 @@ function ShopPicks({ p, appear, slotRef }) {
       </motion.div>
 
       <div className="mt-6 grid w-full max-w-md grid-cols-2 gap-3 sm:mt-8 sm:max-w-xl sm:gap-4 lg:max-w-[min(92rem,calc((100svh-19rem)*3.2+4.5rem))] lg:grid-cols-4 lg:gap-6">
-        {ROW.map((product) =>
-          product ? (
-            <PickCard key={product.id} product={product} order={order++} progress={p} />
-          ) : (
-            <div key="slot" ref={slotRef} className="aspect-[4/5]" />
-          ),
-        )}
+        {ROW_IDS.map((id) => {
+          if (id === null) return <div key="slot" ref={slotRef} className="aspect-[4/5]" />
+          const product = pick(products, id)
+          return product && <PickCard key={id} product={product} order={order++} progress={p} />
+        })}
       </div>
 
       <motion.button
@@ -79,5 +78,5 @@ function ShopPicks({ p, appear, slotRef }) {
   )
 }
 
-// Its inputs are motion values / refs that never change, so it never needs to re-render
+// Its inputs are motion values / refs / the products, which don't change, so it doesn't re-render
 export default memo(ShopPicks)

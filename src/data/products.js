@@ -61,3 +61,6 @@ const AED = new Intl.NumberFormat('en-AE', { minimumFractionDigits: 2, maximumFr
 /** 7.5 → "AED 7.50" */
 export const formatPrice = (n) => `AED ${AED.format(Number(n))}`
 export const discount = (p) => (p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0)
+
+/** At or below this many units a product counts as running low (admin list and dashboard). */
+export const LOW_STOCK = 10

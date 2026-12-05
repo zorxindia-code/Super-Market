@@ -1,9 +1,18 @@
 // Unsplash photos (free to use under the Unsplash License)
 // Also accepts a full image URL, or an uploaded file path (/uploads/…) from the admin dashboard
-export const img = (id, w = 800, h) =>
-  /^https?:/.test(id) || id.startsWith('/')
+// Unsplash URLs (as stored in the database) are resized to the size asked for, like bare ids
+export const img = (id, w = 800, h) => {
+  if (id.startsWith('https://images.unsplash.com/')) {
+    const u = new URL(id)
+    u.searchParams.set('fit', 'crop')
+    u.searchParams.set('w', String(w))
+    if (h) u.searchParams.set('h', String(h))
+    return u.toString()
+  }
+  return /^https?:/.test(id) || id.startsWith('/')
     ? id
     : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}${h ? `&h=${h}` : ''}&q=75`
+}
 
 export const IMAGES = {
   heroPlatter: '1540420773420-3366772f4999',

@@ -9,11 +9,9 @@ import ProductCard from '../components/ProductCard.jsx'
 import { SkeletonGrid } from '../components/ProductSkeleton.jsx'
 import ProductsBanner from '../sections/products/ProductsBanner.jsx'
 import { useImagesReady } from '../hooks/useImagesReady.js'
-import { CATEGORIES } from '../data/products.js'
 import { img } from '../data/images.js'
 import { useProductSearch } from '../hooks/useProductSearch.js'
 
-const FILTERS = ['All', ...CATEGORIES.map((c) => c.name)]
 const PAGE = 12
 
 /**
@@ -21,7 +19,8 @@ const PAGE = 12
  * and "load more" ask the backend (debounced + abortable), and the list refreshes by itself when
  * the database changes.
  */
-export default function Products({ initial, initialCategory }) {
+export default function Products({ initial, initialCategory, categories }) {
+  const FILTERS = ['All', ...categories] // from the database, so categories the admin adds show up here
   const [category, setCategory] = useState(FILTERS.includes(initialCategory) ? initialCategory : 'All')
   const [query, setQuery] = useState('')
   const { items, total, loading, searching, error, loadMore, reload } = useProductSearch({ query, category, pageSize: PAGE, initial })

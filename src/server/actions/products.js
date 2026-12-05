@@ -6,6 +6,7 @@ import { getAdmin } from '../session.js'
 import { productsChanged } from '../events.js'
 import { safely } from '../safe.js'
 import { PRODUCT_SELECT, toPlain } from '../products.js'
+import { getCategories } from '../categories.js'
 import { removeImage, saveImage } from '../uploads.js'
 import { PRODUCT_FIELDS, fieldErrors, idSchema, productSchema } from '../validation.js'
 
@@ -34,6 +35,9 @@ async function save(formData) {
   const raw = Object.fromEntries(PRODUCT_FIELDS.filter((f) => formData.has(f)).map((f) => [f, formData.get(f)]))
   const parsed = productSchema.safeParse(raw)
   if (!parsed.success) return { error: 'Please fix the highlighted fields', fields: fieldErrors(parsed.error) }
+  if (!(await getCategories()).includes(parsed.data.category)) {
+    return { error: 'Please fix the highlighted fields', fields: { category: 'That category no longer exists' } }
+  }
 
   const existing = id && (await prisma.product.findUnique({ where: { id: id.data } }))
   if (id && !existing) return { error: 'That product no longer exists' }

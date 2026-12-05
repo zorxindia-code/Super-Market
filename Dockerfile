@@ -22,10 +22,12 @@ COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 COPY --from=build /app/prisma ./prisma
+# The seed shares the phone-number rule with the app
+COPY --from=build /app/src/lib/phone.js ./src/lib/phone.js
 RUN mkdir -p uploads .next/cache && chown -R node:node uploads .next
 
 # Run as the unprivileged "node" user, never root
 USER node
 EXPOSE 3000
 # Sync the schema, seed the admin (+ products on first run), then start Next
-CMD ["sh", "-c", "node node_modules/prisma/build/index.js db push --skip-generate && node prisma/seed.mjs && node server.js"]
+CMD ["sh", "-c", "node prisma/prepush.mjs && node node_modules/prisma/build/index.js db push --skip-generate --schema prisma/schema && node prisma/seed.mjs && node server.js"]

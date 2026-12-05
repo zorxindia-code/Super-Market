@@ -1,18 +1,37 @@
+import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, Minus, Plus, ShoppingBasket, Trash2, X } from 'lucide-react'
+import { ArrowRight, CircleCheck, Minus, Plus, ShoppingBasket, Trash2, X } from 'lucide-react'
+import CartFooter from './cart/CartFooter.jsx'
+import CheckoutForm from './cart/CheckoutForm.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { useLockScroll } from '../hooks/useLockScroll.js'
 import { formatPrice } from '../data/products.js'
 import { img } from '../data/images.js'
 import { scrollToId } from '../lib/scrollTo.js'
 
-const FREE_DELIVERY = 100 // AED
+function OrderPlaced({ order, onDone }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.1 }}><CircleCheck size={64} strokeWidth={1.3} className="text-lime" /></motion.div>
+      <p className="mt-4 font-display text-xl text-forest">Order #{order.id} placed!</p>
+      <p className="mt-1 text-base text-ink/60">Pay {formatPrice(order.total)} on delivery. We’ll call you to confirm.</p>
+      <button onClick={onDone} className="btn mt-6 bg-forest text-white">Keep Shopping <ArrowRight size={15} /></button>
+    </div>
+  )
+}
 
 export default function CartDrawer() {
-  const { items, setQty, remove, subtotal, count, isOpen, close } = useCart()
+  const { items, setQty, remove, clear, subtotal, count, isOpen, close: closeCart } = useCart()
+  const [step, setStep] = useState('cart') // 'cart' | 'checkout' | { id, total } once placed
+  const close = () => {
+    closeCart()
+    if (step !== 'checkout') setStep('cart')
+  }
   useLockScroll(isOpen, close)
-  const delivery = subtotal === 0 || subtotal >= FREE_DELIVERY ? 0 : 10
-  const progress = Math.min(subtotal / FREE_DELIVERY, 1)
+  const placed = (order) => {
+    clear()
+    setStep(order)
+  }
 
   const shop = () => {
     close()
@@ -35,11 +54,15 @@ export default function CartDrawer() {
             className="fixed inset-y-0 right-0 z-[80] flex w-full max-w-md flex-col bg-white shadow-2xl"
           >
             <header className="flex items-center justify-between border-b border-lime-light px-6 py-5">
-              <h2 className="font-display text-2xl text-forest">Your Cart ({count})</h2>
+              <h2 className="font-display text-2xl text-forest">{step === 'checkout' ? 'Checkout' : `Your Cart (${count})`}</h2>
               <button onClick={close} aria-label="Close cart" className="grid size-9 place-items-center rounded-full hover:bg-lime-light"><X size={20} /></button>
             </header>
 
-            {items.length === 0 ? (
+            {typeof step === 'object' ? (
+              <OrderPlaced order={step} onDone={close} />
+            ) : step === 'checkout' && items.length > 0 ? (
+              <CheckoutForm items={items} subtotal={subtotal} onBack={() => setStep('cart')} onPlaced={placed} />
+            ) : items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
                 <motion.div initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', delay: 0.2 }}>
                   <ShoppingBasket size={64} strokeWidth={1.3} className="text-lime" />
@@ -80,20 +103,7 @@ export default function CartDrawer() {
                   </AnimatePresence>
                 </ul>
 
-                <footer className="border-t border-lime-light bg-paper px-6 py-5">
-                  <p className="text-sm text-ink/70">
-                    {progress < 1 ? <>Add <b>{formatPrice(FREE_DELIVERY - subtotal)}</b> more for free delivery</> : <b className="text-forest">You’ve unlocked free delivery!</b>}
-                  </p>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sage">
-                    <motion.div className="h-full rounded-full bg-forest" animate={{ width: `${progress * 100}%` }} />
-                  </div>
-                  <dl className="mt-4 space-y-1.5 text-base">
-                    <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
-                    <div className="flex justify-between"><dt>Delivery</dt><dd>{delivery ? formatPrice(delivery) : 'Free'}</dd></div>
-                    <div className="flex justify-between border-t border-sage pt-2 text-lg font-semibold text-forest"><dt>Total</dt><dd>{formatPrice(subtotal + delivery)}</dd></div>
-                  </dl>
-                  <button className="btn mt-4 w-full justify-center bg-forest text-white hover:bg-forest-dark">Checkout <ArrowRight size={15} /></button>
-                </footer>
+                <CartFooter subtotal={subtotal} onCheckout={() => setStep('checkout')} />
               </>
             )}
           </motion.aside>
