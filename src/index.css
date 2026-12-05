@@ -31,6 +31,16 @@ body {
   overflow-x: clip;
 }
 
+/* Slim page scrollbar in the brand green */
+/* Firefox only: Chrome ignores the 6px ::-webkit rules below if these are set */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--color-lime) transparent; }
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-lime); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-forest); }
+
 body {
   @apply bg-white font-sans text-ink antialiased;
 }
@@ -74,4 +84,25 @@ button:disabled,
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-\[ticker_35s_linear_infinite\] { animation: none; }
+}
+
+/* Loading placeholder: a soft light band sweeping across (products page) */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: #e8efe5;
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent);
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+@keyframes shimmer {
+  to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after { animation: none; }
 }

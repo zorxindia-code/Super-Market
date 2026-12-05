@@ -24,10 +24,11 @@ export default function Footer() {
   return (
     <footer className="bg-forest pt-14 text-white md:pt-20">
       <Container>
-        <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} className="grid gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
-          <motion.div variants={item} className="rounded-xl bg-white/15 p-6 text-center sm:col-span-2 lg:col-span-1 lg:max-w-xs">
-            <span className="inline-block rounded-md bg-white/0 p-1">
-              <Logo size="lg" className="[&_span.text-ink\/70]:text-ink/80" />
+        <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} className="grid grid-cols-2 gap-x-6 gap-y-10 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+          <motion.div variants={item} className="col-span-2 text-center lg:col-span-1 lg:max-w-xs">
+            <span className="inline-block p-1">
+              {/* "supermarket" in light text, since it now sits straight on the dark green */}
+              <Logo size="lg" className="[&_span.text-ink\/70]:text-white/75" />
             </span>
             <p className="mt-5 text-left text-base leading-relaxed text-white/90">
               Your neighbourhood supermarket for fresh produce, daily essentials and great value, every day.
@@ -56,7 +57,7 @@ export default function Footer() {
             </ul>
           </motion.div>
 
-          <motion.div variants={item}>
+          <motion.div variants={item} className="col-span-2 lg:col-span-1">
             <h3 className="font-semibold">Store Location</h3>
             <p className="mt-5 text-base font-semibold">Location</p>
             <p className="text-base text-citrus">Dubai – United Arab Emirates</p>

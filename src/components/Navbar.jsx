@@ -1,30 +1,52 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { useActiveSection } from '../hooks/useActiveSection.js'
-import { Menu, ShoppingBag, User, X } from 'lucide-react'
+import { Menu, User, X } from 'lucide-react'
 import Container from './Container.jsx'
 import Logo from './Logo.jsx'
 import LoginModal from './LoginModal.jsx'
+import MobileMenu from './MobileMenu.jsx'
+import CartButton from './CartButton.jsx'
+import DesktopNav from './DesktopNav.jsx'
 import { NAV } from './NavLinks.js'
-import { useCart } from '../context/CartContext.jsx'
 import { scrollToId } from '../lib/scrollTo.js'
 import { navigate } from '../lib/nav.js'
+import { navLogoOpacity, navReveal } from '../lib/logoFlight.js'
 
 const SECTION_IDS = NAV.map((n) => n.id)
 
 export default function Navbar() {
   const { scrollY } = useScroll()
+  // Fully hidden (not clickable) while the home hero keeps the navbar out of sight
+  const navHidden = useTransform(navReveal, (v) => (v < 0.02 ? 'hidden' : 'visible'))
   const [solid, setSolid] = useState(false)
   const [menu, setMenu] = useState(false)
   const [login, setLogin] = useState(false)
   const closeLogin = useCallback(() => setLogin(false), [])
-  const { count, open: openCart } = useCart()
 
   const { pathname } = useLocation()
   const spied = useActiveSection(SECTION_IDS)
   const active = pathname === '/products' ? 'shop' : spied
-  useMotionValueEvent(scrollY, 'change', (y) => setSolid(y > 20))
+  // No background while over the home hero (it sits on the hero's colour); white everywhere else
+  // The hero's end is measured on page change / resize only, never during scrolling (no layout reads per frame)
+  const [clear, setClear] = useState(pathname === '/')
+  const heroEnd = useRef(0)
+  useEffect(() => {
+    const measure = () => {
+      const hero = pathname === '/' && document.getElementById('home')
+      // White from the moment the sticky hero stage is released and starts scrolling up under the bar
+      heroEnd.current = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight : 0
+      setClear(window.scrollY < heroEnd.current)
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [pathname])
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    setSolid(y > 20)
+    setClear(y < heroEnd.current)
+  })
 
   const shopNow = () => {
     setMenu(false)
@@ -44,31 +66,16 @@ export default function Navbar() {
         initial={{ y: -80 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed inset-x-0 top-0 z-50 bg-white transition-shadow duration-300 ${solid ? 'shadow-[0_4px_20px_rgb(0_0_0/0.08)]' : ''}`}
+        style={{ opacity: navReveal, visibility: navHidden }}
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${clear ? 'bg-transparent' : 'bg-white'} ${solid && !clear ? 'shadow-[0_4px_20px_rgb(0_0_0/0.08)]' : ''}`}
       >
         <Container className={`flex items-center justify-between gap-4 transition-all duration-300 ${solid ? 'h-16' : 'h-20'}`}>
-          <Logo />
+          {/* Hidden on the home page until the hero's big logo has flown up into this spot */}
+          <motion.div data-nav-logo style={{ opacity: navLogoOpacity }} className="flex">
+            <Logo />
+          </motion.div>
 
-          <nav className="hidden items-center gap-6 lg:flex xl:gap-8">
-            {NAV.map(({ id, label }) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                onClick={(e) => {
-                  e.preventDefault()
-                  go(id)
-                }}
-                className="group relative py-2 text-base"
-              >
-                <span className={`transition-colors ${active === id ? 'font-medium text-forest' : 'text-ink/70 group-hover:text-forest'}`}>{label}</span>
-                {active === id ? (
-                  <motion.span layoutId="nav-underline" className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded bg-forest" />
-                ) : (
-                  <span className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 rounded bg-forest/40 transition-transform duration-300 group-hover:scale-x-100" />
-                )}
-              </a>
-            ))}
-          </nav>
+          <DesktopNav active={active} go={go} />
 
           <div className="flex items-center gap-1 sm:gap-2">
             <button
@@ -78,27 +85,7 @@ export default function Navbar() {
             >
               <User size={20} />
             </button>
-            <button
-              onClick={openCart}
-              aria-label={`Open cart, ${count} items`}
-              className="relative grid size-10 place-items-center rounded-full text-forest transition hover:bg-lime-light"
-            >
-              <ShoppingBag size={20} />
-              <AnimatePresence>
-                {count > 0 && (
-                  <motion.span
-                    key={count}
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0 }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-                    className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-citrus px-1 text-[10px] font-bold text-ink"
-                  >
-                    {count}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
+            <CartButton />
             <button onClick={shopNow} className="ml-1 hidden rounded-full bg-lime px-5 py-2.5 text-base font-medium text-white transition hover:-translate-y-0.5 hover:bg-forest hover:shadow-lg sm:block">
               Shop Now
             </button>
@@ -113,29 +100,7 @@ export default function Navbar() {
           </div>
         </Container>
 
-        <AnimatePresence>
-          {menu && (
-            <motion.nav initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden border-t border-lime-light bg-white lg:hidden">
-              <Container className="py-2">
-                {NAV.map(({ id, label }, i) => (
-                  <motion.button
-                    key={id}
-                    onClick={() => go(id)}
-                    initial={{ x: -16, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ delay: i * 0.05 }}
-                    className={`block w-full border-b border-lime-light/70 py-3.5 text-left text-lg ${active === id ? 'font-semibold text-forest' : 'text-ink/70'}`}
-                  >
-                    {label}
-                  </motion.button>
-                ))}
-                <button onClick={shopNow} className="mt-4 mb-2 w-full rounded-full bg-lime py-3 text-base font-semibold text-white sm:hidden">
-                  Shop Now
-                </button>
-              </Container>
-            </motion.nav>
-          )}
-        </AnimatePresence>
+        <MobileMenu open={menu} active={active} go={go} shopNow={shopNow} />
       </motion.header>
 
       <LoginModal open={login} onClose={closeLogin} />

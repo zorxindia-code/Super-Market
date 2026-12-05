@@ -1,18 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Plus } from 'lucide-react'
 import { useCart } from '../context/CartContext.jsx'
 import { discount, formatPrice } from '../data/products.js'
 import { img } from '../data/images.js'
+import { flyToCart } from '../lib/flyToCart.js'
 
 /** Tall cream card with a corner ribbon, like the reference design. */
 export default function ProductCard({ product }) {
   const { add } = useCart()
   const [added, setAdded] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const photo = useRef(null)
   const off = discount(product)
+  useEffect(() => {
+    if (photo.current?.complete) setLoaded(true) // already cached: skip the shimmer
+  }, [])
 
+  // The photo flies into the navbar cart; the item is added (and the count bumps) as it lands
   const onAdd = () => {
-    add(product)
+    flyToCart(photo.current, () => add(product))
     setAdded(true)
     setTimeout(() => setAdded(false), 1300)
   }
@@ -38,11 +45,16 @@ export default function ProductCard({ product }) {
 
       <div className="relative mx-auto mt-3 aspect-square w-[85%] sm:mt-4 sm:w-4/5">
         <span className="absolute inset-0 scale-90 rounded-full bg-sage transition-transform duration-500 group-hover:scale-100" />
+        {/* Shimmer until the photo is in (e.g. after "Load more"), then the photo fades in */}
+        {!loaded && <span className="shimmer absolute inset-0 rounded-full" />}
         <img
+          ref={photo}
           src={img(product.image, 400, 400)}
           alt={product.name}
           loading="lazy"
-          className="relative size-full rounded-full object-cover shadow-md transition duration-700 group-hover:rotate-6 group-hover:scale-105"
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
+          className={`relative size-full rounded-full object-cover shadow-md transition duration-700 group-hover:rotate-6 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
       </div>
 

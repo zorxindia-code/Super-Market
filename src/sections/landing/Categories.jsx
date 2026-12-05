@@ -13,7 +13,7 @@ const cats = [
 
 export default function Categories() {
   return (
-    <section className="py-16 md:py-24 lg:py-28">
+    <section id="shop" className="py-16 md:py-24 lg:py-28">
       <Container>
         <div className="mx-auto max-w-2xl text-center">
           <Reveal><h2 className="heading">Shop Categories</h2></Reveal>

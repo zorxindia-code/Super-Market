@@ -8,7 +8,8 @@ export const getLenis = () => lenis
 export function useLenis() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true })
+    // lerp (not a fixed duration): follows the wheel closely, so scrolling never feels held back
+    lenis = new Lenis({ lerp: 0.12, smoothWheel: true })
     let raf
     const loop = (t) => {
       lenis.raf(t)

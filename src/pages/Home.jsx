@@ -4,7 +4,6 @@ import CategoryTicker from '../sections/landing/CategoryTicker.jsx'
 import Categories from '../sections/landing/Categories.jsx'
 
 // Below-the-fold sections are lazy-loaded into their own chunks
-const Showcase = lazy(() => import('../sections/landing/Showcase.jsx'))
 const OrganicBand = lazy(() => import('../sections/landing/OrganicBand.jsx'))
 const AboutUs = lazy(() => import('../sections/landing/AboutUs.jsx'))
 const Contact = lazy(() => import('../sections/landing/Contact.jsx'))
@@ -19,7 +18,6 @@ export default function Home() {
       <CategoryTicker />
       <Categories />
       <Suspense fallback={<Placeholder />}>
-        <Showcase />
         <OrganicBand />
         <AboutUs />
         <Contact />

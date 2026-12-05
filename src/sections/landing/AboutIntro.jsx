@@ -19,7 +19,7 @@ export default function AboutIntro() {
   const smallB = useTransform(scrollYProgress, [0, 1], [-40, 60])
 
   return (
-    <section ref={ref} className="py-16 md:py-24 lg:py-28">
+    <section ref={ref} className="pb-16 pt-10 md:pb-24 md:pt-14 lg:pb-28 lg:pt-16">
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-14">
         {/* Photo collage */}
         <div className="relative mx-auto aspect-[5/4] w-full max-w-md md:max-w-lg">

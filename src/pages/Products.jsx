@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronRight, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import Container from '../components/Container.jsx'
 import Reveal from '../components/Reveal.jsx'
 import ProductCard from '../components/ProductCard.jsx'
+import { SkeletonGrid } from '../components/ProductSkeleton.jsx'
+import ProductsBanner from '../sections/products/ProductsBanner.jsx'
+import { useImagesReady } from '../hooks/useImagesReady.js'
 import { CATEGORIES, PRODUCTS } from '../data/products.js'
 import { img } from '../data/images.js'
 
@@ -25,6 +28,8 @@ export default function Products() {
     [category, query],
   )
   const shown = list.slice(0, limit)
+  // Shimmer cards until this category's photos have loaded
+  const ready = useImagesReady(shown.map((p) => img(p.image, 400, 400)), category)
 
   const pick = (c) => {
     setParams(c === 'All' ? {} : { category: c }, { replace: true })
@@ -33,32 +38,7 @@ export default function Products() {
 
   return (
     <>
-      {/* Banner */}
-      <section className="relative mt-20 overflow-hidden bg-forest-dark py-16 text-white md:py-24">
-        <img src={img('1580913428735-bd3c269d6a82', 1920, 700)} alt="" className="absolute inset-0 size-full object-cover opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-r from-forest-dark via-forest-dark/80 to-forest/40" />
-        <Container className="relative">
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl"
-          >
-            Our <span className="text-citrus">Products</span>
-          </motion.h1>
-          <motion.nav
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.7 }}
-            aria-label="Breadcrumb"
-            className="mt-4 flex items-center gap-2 text-base text-white/75"
-          >
-            <Link to="/" className="transition hover:text-citrus">Home</Link>
-            <ChevronRight size={16} />
-            <span className="text-white">{category === 'All' ? 'All Products' : category}</span>
-          </motion.nav>
-        </Container>
-      </section>
+      <ProductsBanner category={category} />
 
       <section className="bg-paper py-12 md:py-16 lg:py-20">
         <Container>
@@ -89,13 +69,17 @@ export default function Products() {
 
           <p className="mt-6 text-sm text-ink/55">Showing {shown.length} of {list.length} products</p>
 
-          <motion.div layout className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
-            <AnimatePresence mode="popLayout">
-              {shown.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </AnimatePresence>
-          </motion.div>
+          {!ready ? (
+            <SkeletonGrid count={Math.min(shown.length, PAGE) || 8} className="mt-4" />
+          ) : (
+            <motion.div layout className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
+              <AnimatePresence mode="popLayout">
+                {shown.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          )}
 
           {list.length === 0 && <p className="py-16 text-center text-ink/60">No products match “{query}”.</p>}
           {list.length > limit && (
