@@ -61,10 +61,10 @@ export default function AdminProducts({ admin, stats, categories }) {
           <h1 className="font-display text-2xl font-bold text-forest-dark sm:text-3xl">Products</h1>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setManaging(true)} className="btn flex-1 justify-center rounded-xl border border-forest/30 bg-white font-semibold text-forest hover:bg-lime-light sm:flex-none">
+          <button onClick={() => setManaging(true)} className="btn flex-1 justify-center whitespace-nowrap rounded-xl border border-forest/30 bg-white font-semibold text-forest hover:bg-lime-light sm:flex-none">
             <Tags size={18} /> Categories
           </button>
-          <button onClick={() => setEditing({})} className="btn flex-1 justify-center rounded-xl bg-forest-dark font-semibold text-white hover:bg-forest sm:flex-none">
+          <button onClick={() => setEditing({})} className="btn flex-1 justify-center whitespace-nowrap rounded-xl bg-forest-dark font-semibold text-white hover:bg-forest sm:flex-none">
             <Plus size={18} /> Add product
           </button>
         </div>

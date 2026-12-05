@@ -9,9 +9,17 @@ if (!direct) {
   console.error('DATABASE_URL is not set: add a Neon database to this Vercel project first.')
   process.exit(1)
 }
-for (const name of ['JWT_SECRET', 'ADMIN_EMAIL', 'ADMIN_PASSWORD']) {
-  if (!process.env[name]) {
+// Same minimums the app enforces at runtime: a weak value would build fine and then make every
+// correct admin login fail with "Something went wrong", so stop the deploy here with a clear reason.
+const MIN = { JWT_SECRET: 32, ADMIN_EMAIL: 3, ADMIN_PASSWORD: 12 }
+for (const [name, min] of Object.entries(MIN)) {
+  const value = process.env[name]?.trim() ?? ''
+  if (!value) {
     console.error(`${name} is not set in the Vercel project's Environment Variables.`)
+    process.exit(1)
+  }
+  if (value.length < min) {
+    console.error(`${name} is too short (${value.length} characters, needs ${min}+). Change it in Vercel → Settings → Environment Variables, then redeploy.`)
     process.exit(1)
   }
 }
