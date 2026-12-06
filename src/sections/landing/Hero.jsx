@@ -56,8 +56,9 @@ export default function Hero({ products = [] }) {
         <ShopPicks p={s.p} appear={s.shopIn} slotRef={slotRef} products={products} />
 
         {/* Products: right of the text, then shrunk into the empty slot of the Shop row */}
-        {/* Moved with transforms only (no left/top), so the page never re-lays out while scrolling */}
-        <motion.div style={{ x: s.deckLeft, y: s.deckTop, opacity: s.deckOpacity }} className="absolute left-0 top-0 z-30 will-change-transform">
+        {/* Moved with transforms only (no left/top), so the page never re-lays out while scrolling. */}
+        {/* No pointer events: its unscaled box stays big and would cover View More on phones/tablets */}
+        <motion.div style={{ x: s.deckLeft, y: s.deckTop, opacity: s.deckOpacity }} className="pointer-events-none absolute left-0 top-0 z-30 will-change-transform">
           <motion.div
             ref={deckRef}
             style={{ scale: s.deckScale, x: '-50%', y: '-50%' }}
