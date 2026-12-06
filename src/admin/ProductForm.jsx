@@ -24,6 +24,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
   const [file, setFile] = useState(null)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
+  const [preparing, setPreparing] = useState(false) // photo still being shrunk
   useLockScroll(true, onClose)
 
   const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
@@ -62,7 +63,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
         </div>
 
         <div data-lenis-prevent className="flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-7">
-          <ImagePicker current={product?.image} file={file} onFile={setFile} error={errors.image} />
+          <ImagePicker current={product?.image} file={file} onFile={setFile} onBusy={setPreparing} error={errors.image} />
           <Field label="Product name" error={errors.name}><input required maxLength={80} value={values.name} onChange={set('name')} className={cls('name')} /></Field>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -88,7 +89,7 @@ export default function ProductForm({ product, categories, onSave, onClose }) {
 
         <div className="flex gap-3 border-t border-lime-light px-5 py-4 sm:px-7">
           <button type="button" onClick={onClose} className="btn flex-1 justify-center rounded-xl border border-sage px-4 text-ink/70 hover:bg-paper">Cancel</button>
-          <button disabled={busy} className="btn flex-1 justify-center whitespace-nowrap rounded-xl bg-forest-dark px-4 font-semibold text-white hover:bg-forest disabled:opacity-60">
+          <button disabled={busy || preparing} className="btn flex-1 justify-center whitespace-nowrap rounded-xl bg-forest-dark px-4 font-semibold text-white hover:bg-forest disabled:opacity-60">
             {busy ? <LoaderCircle size={18} className="animate-spin" /> : <Save size={18} />} {product ? 'Save changes' : 'Add product'}
           </button>
         </div>
