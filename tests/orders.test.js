@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// An in-memory stand-in for the two tables the order touches
+// An in-memory stand-in for the tables the order touches
 let stock
+let offers = [] // the live offers (the query's date / active filter is the database's job)
 const created = []
 const tx = {
+  offer: { findMany: vi.fn(async () => offers) },
   product: {
     findMany: vi.fn(async ({ where }) =>
       where.id.in.filter((id) => id in stock).map((id) => ({ id, name: `P${id}`, category: 'Fruits', price: '7.95', stock: stock[id] })),
@@ -32,6 +34,7 @@ const details = { customer: 'Sara', phone: '+971 50 123 4567', address: 'Villa 4
 
 beforeEach(() => {
   stock = { 1: 5, 2: 1 }
+  offers = []
   created.length = 0
 })
 
@@ -44,6 +47,13 @@ describe('createOrder', () => {
     // The customer is found by phone, with their latest name and address
     expect(tx.user.upsert).toHaveBeenCalledWith(expect.objectContaining({ where: { phone: '+971501234567' }, update: { name: 'Sara', address: 'Villa 4, Al Barsha' } }))
     expect(created[0].items.create).toEqual([{ productId: 1, name: 'P1', category: 'Fruits', price: '7.95', qty: 3 }])
+  })
+  it("charges today's offer price, the one the shop's card shows", async () => {
+    offers = [{ discount: 20, category: 'Fruits', productId: null }, { discount: 10, category: null, productId: null }]
+    const res = await createOrder({ ...details, items: [{ id: 1, qty: 2 }] })
+    // The bigger offer wins: 7.95 − 20% = 6.36, × 2 = 12.72, + 10 delivery
+    expect(created[0].items.create[0].price).toBe(6.36)
+    expect(res.order.total).toBe(22.72)
   })
   it('refuses more than is left and leaves every product untouched', async () => {
     const res = await createOrder({ ...details, items: [{ id: 1, qty: 1 }, { id: 2, qty: 2 }] })

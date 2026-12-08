@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { LoaderCircle, MapPin, Phone, User, X } from 'lucide-react'
+import { LoaderCircle, MapPin, Phone, Trash2, User, X } from 'lucide-react'
 import { formatPrice } from '../../data/products.js'
 import { ORDER_STATUSES, STATUS, isFinal } from '../../data/orderStatus.js'
 import { useLockScroll } from '../../hooks/useLockScroll.js'
@@ -14,7 +14,7 @@ const Row = ({ label, value, strong }) => (
 )
 
 /** One order: customer, items, totals and the status buttons. Slides in from the right. */
-export default function OrderDetail({ order: o, onStatus, onClose }) {
+export default function OrderDetail({ order: o, onStatus, onDelete, onClose }) {
   const [busy, setBusy] = useState('')
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [error, setError] = useState('')
@@ -75,7 +75,12 @@ export default function OrderDetail({ order: o, onStatus, onClose }) {
               <StatusBadge status={o.status} />
             </div>
             {isFinal(o.status) ? (
-              <p className="rounded-xl bg-paper px-4 py-3 text-sm text-ink/60">This order is {STATUS[o.status].label.toLowerCase()}, so its status can’t change any more.</p>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-paper px-4 py-3 text-sm text-ink/60">
+                <p>This order is {STATUS[o.status].label.toLowerCase()}, so its status can’t change any more.</p>
+                {o.status === 'CANCELLED' && (
+                  <button onClick={() => onDelete(o)} className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 font-semibold text-red-600 ring-1 ring-red-200 transition hover:bg-red-50"><Trash2 size={15} /> Delete order</button>
+                )}
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 {ORDER_STATUSES.filter((s) => s !== o.status).map((s) => (

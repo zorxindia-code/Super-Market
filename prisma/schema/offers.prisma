@@ -1,0 +1,21 @@
+// A discount the admin runs for a while: on the whole store, one category or one product.
+// At most one of category / productId is set; neither means the whole store.
+model Offer {
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(60)
+  description String?   @db.VarChar(200)
+  discount    Int // percent off, 1–90
+  category    String?   @db.VarChar(40) // the Category's name (follows a rename)
+  categoryRef Category? @relation(fields: [category], references: [name], onUpdate: Cascade, onDelete: Cascade)
+  productId   Int?
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  startsAt    DateTime  @db.Date // first day of the offer
+  endsAt      DateTime  @db.Date // last day (the offer runs through it)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+
+  @@index([category])
+  @@index([productId])
+  @@index([endsAt])
+}

@@ -5,6 +5,7 @@ import { phoneKey } from '../src/lib/phone.js'
 let stock
 const saved = { sales: [], purchases: [], users: [] }
 const tx = {
+  offer: { findMany: vi.fn(async () => []) }, // no offers running: normal prices
   product: {
     findMany: vi.fn(async ({ where }) =>
       where.id.in.filter((id) => id in stock).map((id) => ({ id, name: `P${id}`, category: 'Fruits', price: '2.50', stock: stock[id] })),

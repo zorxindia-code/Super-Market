@@ -1,4 +1,6 @@
 import 'server-only'
+import { loadLiveOffers } from './liveOffers.js'
+import { withOffer } from '../lib/offerPrice.js'
 
 /** A problem the shopper or cashier can fix (sold out, product gone): ends the transaction. */
 export class StockProblem extends Error {}
@@ -12,13 +14,17 @@ export function mergeLines(items) {
 
 /**
  * Inside a transaction: takes each line off the shelf only if enough is left (two buyers can never
- * get the last unit twice) and returns the lines priced from the database, ready to save.
+ * get the last unit twice) and returns the lines priced from the database, ready to save. The price
+ * is today's offer price where an offer applies, the same one the shop's card showed.
  */
 export async function takeStock(tx, lines) {
-  const found = await tx.product.findMany({
-    where: { id: { in: lines.map((l) => l.id) } },
-    select: { id: true, name: true, category: true, price: true, stock: true },
-  })
+  const [found, offers] = await Promise.all([
+    tx.product.findMany({
+      where: { id: { in: lines.map((l) => l.id) } },
+      select: { id: true, name: true, category: true, price: true, stock: true },
+    }),
+    loadLiveOffers(tx),
+  ])
   const byId = new Map(found.map((p) => [p.id, p]))
   const items = []
   for (const { id, qty } of lines) {
@@ -26,7 +32,7 @@ export async function takeStock(tx, lines) {
     if (!p) throw new StockProblem('An item is no longer sold. Please remove it and try again.')
     const taken = await tx.product.updateMany({ where: { id, stock: { gte: qty } }, data: { stock: { decrement: qty } } })
     if (taken.count === 0) throw new StockProblem(p.stock > 0 ? `Only ${p.stock} left of ${p.name}.` : `${p.name} is sold out.`)
-    items.push({ productId: id, name: p.name, category: p.category, price: p.price, qty })
+    items.push({ productId: id, name: p.name, category: p.category, price: withOffer(p, offers).price, qty })
   }
   return items
 }

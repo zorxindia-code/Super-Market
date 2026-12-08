@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Plus } from 'lucide-react'
+import { Check, Leaf, Plus } from 'lucide-react'
 import { useCart } from '../context/CartContext.jsx'
-import { discount, formatPrice } from '../data/products.js'
+import { formatPrice } from '../data/products.js'
 import { img } from '../data/images.js'
 import { flyToCart } from '../lib/flyToCart.js'
 
-/** Tall cream card with a corner ribbon, like the reference design. */
+/** Product card in the popup's look: green curved top with the name, round photo over the curve, price + add. */
 export default function ProductCard({ product, onOpen }) {
   const { add } = useCart()
   const [added, setAdded] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const photo = useRef(null)
-  const off = discount(product)
+  const off = product.offer ?? 0 // an offer the admin is running on it today (see lib/offerPrice.js)
+  // Crossed out: the normal price during an offer, otherwise the MRP
+  const was = off ? product.was : product.mrp > product.price ? product.mrp : null
   const soldOut = product.stock === 0
   useEffect(() => {
     if (photo.current?.complete) setLoaded(true) // already cached: skip the shimmer
@@ -35,21 +37,32 @@ export default function ProductCard({ product, onOpen }) {
       whileHover={{ y: -8 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       onClick={() => onOpen?.(product)}
-      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-white p-3 text-center sm:rounded-3xl sm:p-4 shadow-[0_6px_24px_rgb(51_80_47/0.08)] transition-shadow hover:shadow-[0_18px_40px_rgb(51_80_47/0.16)]"
+      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-white text-center sm:rounded-3xl shadow-[0_6px_24px_rgb(51_80_47/0.08)] transition-shadow hover:shadow-[0_18px_40px_rgb(51_80_47/0.16)]"
     >
-      {off > 0 && (
-        <span className="absolute -left-9 top-4 w-32 -rotate-45 bg-lime py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow">
-          {off}% off
-        </span>
-      )}
-      {product.tag && (
-        <span className="absolute right-3 top-3 rounded-full bg-paper px-2.5 py-1 text-[10px] font-bold text-forest">{product.tag}</span>
-      )}
+      {/* Green curved top with the name, like the product popup */}
+      <header className="relative rounded-b-[50%_1.75rem] bg-forest px-3 pb-[34%] pt-3 text-white sm:px-4 sm:pt-4">
+        <Leaf aria-hidden size={18} className="absolute left-2 top-[58%] -rotate-45 fill-current text-citrus/80 sm:left-3" />
+        <Leaf aria-hidden size={13} className="absolute right-3 top-[55%] rotate-12 fill-current text-white/40" />
+        <div className="flex min-h-5 items-start justify-between gap-1">
+          {off > 0 ? <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-red-600 sm:text-[11px]">{off}% off</span> : <span />}
+          {product.tag && <span className="truncate rounded-full bg-citrus px-2 py-0.5 text-[10px] font-semibold text-forest-dark sm:text-[11px]">{product.tag}</span>}
+        </div>
+        {/* Room for a two-line name, with the name and unit centred in it, so the cards line up */}
+        <div className="mt-1.5 flex min-h-14 flex-col justify-center sm:min-h-16 lg:min-h-[4.5rem]">
+        <h3 className="line-clamp-2 font-display text-[15px] font-bold leading-tight sm:text-lg lg:text-xl">
+          {/* The keyboard way to open the popup (the whole card opens it with a click) */}
+          <button type="button" onClick={(e) => (e.stopPropagation(), onOpen?.(product))} className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-citrus">
+            {product.name}
+          </button>
+        </h3>
+        <p className="mt-0.5 truncate text-[11px] text-white/70 sm:text-xs">{product.unit} · {product.category}</p>
+        </div>
+      </header>
 
-      <div className="relative mx-auto mt-3 aspect-square w-[85%] sm:mt-4 sm:w-4/5">
-        <span className="absolute inset-0 scale-90 rounded-full bg-sage transition-transform duration-500 group-hover:scale-100" />
+      {/* Round photo over the curve */}
+      <div className="relative mx-auto -mt-[30%] aspect-square w-[64%]">
         {/* Shimmer until the photo is in (e.g. after "Load more"), then the photo fades in */}
-        {!loaded && <span className="shimmer absolute inset-0 rounded-full" />}
+        {!loaded && <span className="shimmer absolute inset-0 rounded-full border-4 border-white" />}
         <img
           ref={photo}
           src={img(product.image, 400, 400)}
@@ -57,23 +70,15 @@ export default function ProductCard({ product, onOpen }) {
           loading="lazy"
           onLoad={() => setLoaded(true)}
           onError={() => setLoaded(true)}
-          className={`relative size-full rounded-full object-cover shadow-md transition duration-700 group-hover:rotate-6 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+          className={`relative size-full rounded-full border-4 border-white object-cover shadow-[0_14px_24px_-12px_rgb(30_60_30/0.55)] transition duration-700 group-hover:rotate-6 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
+        <Leaf aria-hidden size={20} className="absolute -bottom-1 -right-3 rotate-[150deg] fill-current text-lime" />
       </div>
 
-      <p className="mt-3 truncate text-[10px] font-medium uppercase tracking-widest text-lime sm:mt-4 sm:text-[11px]">{product.category}</p>
-      <h3 className="mt-1 font-display text-base font-medium leading-tight sm:text-lg lg:text-xl">
-        {/* The keyboard way to open the popup (the whole card opens it with a click) */}
-        <button type="button" onClick={(e) => (e.stopPropagation(), onOpen?.(product))} className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-forest">
-          {product.name}
-        </button>
-      </h3>
-      <p className="text-xs text-zinc-500 sm:text-sm">{product.unit}</p>
-
-      <div className="mt-auto flex items-center justify-between gap-2 pt-3 sm:pt-4">
+      <div className="mt-auto flex items-center justify-between gap-2 px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
         <p className="text-left leading-tight">
-          <span className="block font-display text-lg font-bold text-tangerine sm:text-xl lg:text-2xl">{formatPrice(product.price)}</span>
-          {product.mrp > product.price && <span className="text-xs text-zinc-400 line-through sm:text-sm">{formatPrice(product.mrp)}</span>}
+          <span className="block font-display text-lg font-bold text-forest-dark sm:text-xl lg:text-2xl">{formatPrice(product.price)}</span>
+          {was && <span className="text-xs text-zinc-400 line-through sm:text-sm">{formatPrice(was)}</span>}
         </p>
         {soldOut ? (
           <span className="shrink-0 rounded-full bg-paper px-3 py-2 text-xs font-semibold text-ink/50">Sold out</span>

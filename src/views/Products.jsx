@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { LoaderCircle, Search } from 'lucide-react'
+import { BadgePercent, LoaderCircle, Search } from 'lucide-react'
 import Container from '../components/Container.jsx'
 import Reveal from '../components/Reveal.jsx'
 import ProductCard from '../components/ProductCard.jsx'
@@ -12,6 +12,7 @@ import ProductsBanner from '../sections/products/ProductsBanner.jsx'
 import { useImagesReady } from '../hooks/useImagesReady.js'
 import { img } from '../data/images.js'
 import { useProductSearch } from '../hooks/useProductSearch.js'
+import { OFFERS } from '../lib/offerPrice.js'
 
 const PAGE = 12
 
@@ -21,7 +22,7 @@ const PAGE = 12
  * the database changes.
  */
 export default function Products({ initial, initialCategory, categories }) {
-  const FILTERS = ['All', ...categories] // from the database, so categories the admin adds show up here
+  const FILTERS = ['All', OFFERS, ...categories] // categories from the database, so ones the admin adds show up here
   const [category, setCategory] = useState(FILTERS.includes(initialCategory) ? initialCategory : 'All')
   const [query, setQuery] = useState('')
   const { items, total, loading, searching, error, loadMore, reload } = useProductSearch({ query, category, pageSize: PAGE, initial })
@@ -50,10 +51,10 @@ export default function Products({ initial, initialCategory, categories }) {
                 <button
                   key={c}
                   onClick={() => pick(c)}
-                  className={`relative shrink-0 whitespace-nowrap rounded-md px-4 py-2 text-sm transition md:text-base ${category === c ? 'text-white' : 'bg-white text-ink/70 hover:text-forest'}`}
+                  className={`relative shrink-0 whitespace-nowrap rounded-md px-4 py-2 text-sm transition md:text-base ${category === c ? 'text-white' : c === OFFERS ? 'bg-citrus/30 font-semibold text-forest-dark hover:bg-citrus/50' : 'bg-white text-ink/70 hover:text-forest'}`}
                 >
                   {category === c && <motion.span layoutId="shop-pill" className="absolute inset-0 rounded-md bg-forest" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-                  <span className="relative">{c}</span>
+                  <span className="relative flex items-center gap-1.5">{c === OFFERS && <BadgePercent size={16} />}{c}</span>
                 </button>
               ))}
             </div>
@@ -94,7 +95,7 @@ export default function Products({ initial, initialCategory, categories }) {
           )}
 
           {ready && !searching && !error && total === 0 && (
-            <p className="py-16 text-center text-ink/60">{query.trim() ? <>No products match “{query.trim()}”.</> : 'No products here yet.'}</p>
+            <p className="py-16 text-center text-ink/60">{query.trim() ? <>No products match “{query.trim()}”.</> : category === OFFERS ? 'No offers running today. Check back soon!' : 'No products here yet.'}</p>
           )}
           {total > items.length && (
             <div className="mt-10 text-center">

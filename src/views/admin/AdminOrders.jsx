@@ -7,6 +7,7 @@ import AdminShell from '../../admin/AdminShell.jsx'
 import RowsSkeleton from '../../admin/RowsSkeleton.jsx'
 import OrderRows from '../../admin/orders/OrderRows.jsx'
 import OrderDetail from '../../admin/orders/OrderDetail.jsx'
+import ConfirmDeleteOrder from '../../admin/orders/ConfirmDeleteOrder.jsx'
 import { StatusTabs } from '../../admin/orders/StatusBadge.jsx'
 import { useAdminOrders } from '../../admin/orders/useAdminOrders.js'
 import { Toast, useToast } from '../../admin/Toast.jsx'
@@ -16,6 +17,7 @@ import { STATUS } from '../../data/orderStatus.js'
 export default function AdminOrders({ admin, initial }) {
   const o = useAdminOrders(initial)
   const [open, setOpen] = useState(null)
+  const [deleting, setDeleting] = useState(null) // cancelled order waiting for "Delete?" to be confirmed
   const [toast, showToast] = useToast()
 
   const onStatus = async (id, status) => {
@@ -25,6 +27,16 @@ export default function AdminOrders({ admin, initial }) {
       showToast(`Order #${id} is now ${STATUS[status].label.toLowerCase()}${res.restocked ? ' (items back in stock)' : ''}`)
     }
     return res
+  }
+
+  const onDelete = async () => {
+    const { id } = deleting
+    const res = await o.deleteOrder(id)
+    setDeleting(null)
+    if (res.deleted) {
+      if (open?.id === id) setOpen(null)
+      showToast(`Order #${id} deleted`)
+    } else showToast(res.error, 'error')
   }
 
   return (
@@ -60,7 +72,7 @@ export default function AdminOrders({ admin, initial }) {
             <ReceiptText size={36} /> {o.query || o.status !== 'ALL' ? 'No orders match this filter' : 'No orders yet. They appear here when a customer checks out.'}
           </div>
         ) : (
-          <OrderRows orders={o.items} onOpen={setOpen} />
+          <OrderRows orders={o.items} onOpen={setOpen} onDelete={setDeleting} />
         )}
         {!o.error && o.total > o.items.length && (
           <button onClick={o.loadMore} disabled={o.loading} className="mx-auto my-5 block rounded-xl border border-forest px-5 py-2.5 text-sm font-semibold text-forest transition hover:bg-forest hover:text-white disabled:opacity-60">
@@ -70,7 +82,8 @@ export default function AdminOrders({ admin, initial }) {
       </div>
 
       <AnimatePresence>
-        {open && <OrderDetail key="order" order={open} onStatus={onStatus} onClose={() => setOpen(null)} />}
+        {open && <OrderDetail key="order" order={open} onStatus={onStatus} onDelete={setDeleting} onClose={() => setOpen(null)} />}
+        {deleting && <ConfirmDeleteOrder key="del" order={deleting} onConfirm={onDelete} onClose={() => setDeleting(null)} />}
       </AnimatePresence>
       <Toast toast={toast} />
     </AdminShell>

@@ -26,9 +26,11 @@ export default function Dialog({ labelledBy, role = 'dialog', width = 'sm:max-w-
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 40 }}
-        className={`relative flex max-h-[90svh] w-full flex-col overflow-hidden rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)] sm:max-h-[85svh] sm:rounded-3xl sm:pb-0 ${width} ${className}`}
+        className={`relative flex max-h-[90svh] w-full flex-col overflow-hidden rounded-t-3xl bg-white sm:max-h-[85svh] sm:rounded-3xl ${width} ${className}`}
       >
         {children}
+        {/* Clear of the phone's home indicator. A spacer, not padding: padding here would override the padding a dialog passes in className */}
+        <div aria-hidden="true" className="h-[env(safe-area-inset-bottom)] shrink-0 sm:hidden" />
       </motion.div>
     </div>
   )

@@ -101,3 +101,14 @@ export async function orderAlerts() {
   ])
   return { pending, latest }
 }
+
+/**
+ * Deletes a cancelled order for good (its lines go with it). Only cancelled ones: their items are
+ * already back in stock and they never became a sale. Returns { deleted } or { error }.
+ */
+export async function deleteCancelledOrder(id) {
+  const res = await prisma.order.deleteMany({ where: { id, status: 'CANCELLED' } })
+  if (res.count) return { deleted: id }
+  const o = await prisma.order.findUnique({ where: { id }, select: { status: true } })
+  return { error: o ? 'Only cancelled orders can be deleted' : 'That order no longer exists' }
+}

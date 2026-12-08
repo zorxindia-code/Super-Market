@@ -5,7 +5,7 @@ import { getAdmin } from '../session.js'
 import { productsChanged } from '../events.js'
 import { safely } from '../safe.js'
 import { idSchema } from '../validation.js'
-import { listOrders, orderAlerts, setOrderStatus } from '../adminOrders.js'
+import { deleteCancelledOrder, listOrders, orderAlerts, setOrderStatus } from '../adminOrders.js'
 
 // Server Actions are public endpoints: every one re-checks the admin session itself.
 const DENIED = { error: 'Session expired, please log in again', unauthorized: true }
@@ -35,6 +35,18 @@ export async function changeOrderStatus(rawId, status) {
     const res = await setOrderStatus(id.data, status)
     if (res.restocked) productsChanged()
     if (res.order) refresh()
+    return res
+  })
+}
+
+/** Deletes a cancelled order for good. */
+export async function removeOrder(rawId) {
+  return safely('removeOrder', async () => {
+    if (!(await getAdmin())) return DENIED
+    const id = idSchema.safeParse(rawId)
+    if (!id.success) return { error: 'Unknown order' }
+    const res = await deleteCancelledOrder(id.data)
+    if (res.deleted) refresh() // the dashboard's numbers follow
     return res
   })
 }

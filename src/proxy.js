@@ -13,4 +13,4 @@ export function proxy(request) {
   return NextResponse.next()
 }
 
-export const config = { matcher: ['/admin', '/admin/products', '/admin/orders', '/admin/sales', '/admin/purchases', '/admin/database'] }
+export const config = { matcher: ['/admin', '/admin/products', '/admin/orders', '/admin/sales', '/admin/purchases', '/admin/offers', '/admin/database'] }

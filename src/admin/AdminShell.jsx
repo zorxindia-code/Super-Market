@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'motion/react'
-import { ExternalLink, LayoutDashboard, LogOut, Menu, Package, PackagePlus, ShoppingBag, Store, X } from 'lucide-react'
+import { BadgePercent, ExternalLink, LayoutDashboard, LogOut, Menu, Package, PackagePlus, ShoppingBag, Store, X } from 'lucide-react'
 import Logo from '../components/Logo.jsx'
 import { logout } from '../server/actions/auth.js'
 import { callAction } from '../lib/callAction.js'
@@ -17,6 +17,7 @@ const NAV = [
   { label: 'Orders', icon: ShoppingBag, href: '/admin/orders' },
   { label: 'Sales', icon: Store, href: '/admin/sales' },
   { label: 'Purchases', icon: PackagePlus, href: '/admin/purchases' },
+  { label: 'Offers', icon: BadgePercent, href: '/admin/offers' },
 ]
 
 /** Count of pending orders on the Orders link; hidden when there are none. */

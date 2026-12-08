@@ -1,12 +1,13 @@
 /** Shimmering stand-in with the same shape as ProductCard, shown while products load. */
 export function ProductSkeleton() {
   return (
-    <div aria-hidden="true" className="flex h-full flex-col items-center rounded-2xl bg-white p-3 sm:rounded-3xl sm:p-4 shadow-[0_6px_24px_rgb(51_80_47/0.08)]">
-      <div className="shimmer mt-3 aspect-square w-[85%] rounded-full sm:mt-4 sm:w-4/5" />
-      <div className="shimmer mt-4 h-2.5 w-1/3 rounded-full" />
-      <div className="shimmer mt-2.5 h-4 w-2/3 rounded-full sm:h-5" />
-      <div className="shimmer mt-2 h-3 w-1/4 rounded-full" />
-      <div className="mt-auto flex w-full items-center justify-between pt-4">
+    <div aria-hidden="true" className="flex h-full flex-col items-center overflow-hidden rounded-2xl bg-white sm:rounded-3xl shadow-[0_6px_24px_rgb(51_80_47/0.08)]">
+      <div className="flex w-full flex-col items-center rounded-b-[50%_1.75rem] bg-forest/85 px-3 pb-[34%] pt-8 sm:pt-9">
+        <div className="h-4 w-2/3 animate-pulse rounded-full bg-white/25 sm:h-5" />
+        <div className="mt-2.5 h-3 w-1/2 animate-pulse rounded-full bg-white/20" />
+      </div>
+      <div className="shimmer -mt-[30%] aspect-square w-[64%] rounded-full border-4 border-white" />
+      <div className="mt-auto flex w-full items-center justify-between px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
         <div className="shimmer h-6 w-16 rounded-full sm:w-20" />
         <div className="shimmer size-9 rounded-full sm:size-11" />
       </div>

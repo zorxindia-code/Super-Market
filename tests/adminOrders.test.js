@@ -32,9 +32,19 @@ const full = (o) => ({
   subtotal: '15.90', delivery: '0', total: '15.90', createdAt: new Date(), updatedAt: new Date(),
   items: o.items.map((i, k) => ({ id: k + 1, name: `P${i.productId}`, category: 'Fruits', price: '7.95', ...i })),
 })
-vi.mock('../src/server/db.js', () => ({ prisma: { $transaction: (fn) => fn(tx) } }))
+// Deleting runs outside a transaction, straight on prisma.order
+const db = {
+  deleteMany: async ({ where }) => {
+    const o = orders[where.id]
+    if (!o || o.status !== where.status) return { count: 0 }
+    delete orders[where.id]
+    return { count: 1 }
+  },
+  findUnique: async ({ where }) => (orders[where.id] ? { status: orders[where.id].status } : null),
+}
+vi.mock('../src/server/db.js', () => ({ prisma: { $transaction: (fn) => fn(tx), order: db } }))
 
-const { setOrderStatus } = await import('../src/server/adminOrders.js')
+const { deleteCancelledOrder, setOrderStatus } = await import('../src/server/adminOrders.js')
 const { categoryName } = await import('../src/server/categories.js')
 
 beforeEach(() => {
@@ -65,6 +75,21 @@ describe('setOrderStatus', () => {
     expect(sales).toHaveLength(1) // closed: no second sale either
     expect((await setOrderStatus(1, 'SHIPPED')).error).toBe('Unknown status')
     expect((await setOrderStatus(99, 'PACKED')).error).toMatch(/no longer exists/)
+  })
+})
+
+describe('deleteCancelledOrder', () => {
+  it('deletes a cancelled order', async () => {
+    await setOrderStatus(1, 'CANCELLED')
+    expect(await deleteCancelledOrder(1)).toEqual({ deleted: 1 })
+    expect(orders[1]).toBeUndefined()
+  })
+  it('refuses open and delivered orders, and ones that are gone', async () => {
+    expect((await deleteCancelledOrder(1)).error).toBe('Only cancelled orders can be deleted')
+    await setOrderStatus(1, 'DELIVERED')
+    expect((await deleteCancelledOrder(1)).error).toBe('Only cancelled orders can be deleted')
+    expect(orders[1]).toBeDefined()
+    expect((await deleteCancelledOrder(99)).error).toMatch(/no longer exists/)
   })
 })
 

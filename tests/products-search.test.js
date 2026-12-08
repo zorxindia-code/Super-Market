@@ -4,8 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const dec = (v) => ({ toString: () => String(v), valueOf: () => v })
 const findMany = vi.fn(async () => [{ id: 1, name: 'Apple', price: dec(7.95), mrp: dec(9.7) }])
 const count = vi.fn(async () => 1)
+const offers = vi.fn(async () => []) // today's live offers
 vi.mock('../src/server/db.js', () => ({
-  prisma: { product: { findMany, count }, $transaction: (qs) => Promise.all(qs) },
+  prisma: { product: { findMany, count }, offer: { findMany: offers }, $transaction: (qs) => Promise.all(qs) },
 }))
 
 const { searchProducts } = await import('../src/server/products.js')
@@ -56,6 +57,21 @@ describe('searchProducts', () => {
     productsChanged()
     await searchProducts({ q: 'milk' })
     expect(findMany).toHaveBeenCalledTimes(2)
+  })
+  it('the Offers filter lists only products a live offer covers, and still searches', async () => {
+    offers.mockResolvedValueOnce([
+      { discount: 10, category: 'Staples', productId: null },
+      { discount: 20, category: null, productId: 7 },
+    ])
+    await searchProducts({ category: 'Offers', q: 'rice' })
+    const { where } = findMany.mock.calls[0][0]
+    expect(where.AND[0]).toEqual({ OR: [{ id: { in: [7] } }, { category: { in: ['Staples'] } }] })
+    expect(where.AND[1].OR).toContainEqual({ name: { contains: 'rice', mode: 'insensitive' } })
+  })
+  it('a store-wide offer puts every product under Offers', async () => {
+    offers.mockResolvedValueOnce([{ discount: 5, category: null, productId: null }])
+    await searchProducts({ category: 'Offers' })
+    expect(findMany.mock.calls[0][0].where.AND[0]).toEqual({})
   })
   it('falls back to the built-in list when the database is down', async () => {
     findMany.mockRejectedValueOnce(new Error('connection refused'))

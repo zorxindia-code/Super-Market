@@ -5,6 +5,7 @@ model Category {
   image     String?   @db.VarChar(300) // photo on the home page's category tiles
   createdAt DateTime  @default(now())
   products  Product[]
+  offers    Offer[]
 }
 
 model Product {
@@ -25,6 +26,7 @@ model Product {
   orderItems    OrderItem[]
   saleItems     SaleItem[]
   purchaseItems PurchaseItem[]
+  offers        Offer[]
 
   @@index([category])
 }

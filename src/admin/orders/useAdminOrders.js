@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { changeOrderStatus, fetchOrders } from '../../server/actions/adminOrders.js'
+import { changeOrderStatus, fetchOrders, removeOrder } from '../../server/actions/adminOrders.js'
 import { callAction } from '../../lib/callAction.js'
 import { useDebounce } from '../../hooks/useDebounce.js'
 import { onProductsChanged } from '../../lib/liveEvents.js'
@@ -64,11 +64,22 @@ export function useAdminOrders(initial) {
     return res ?? { error: 'Something went wrong' }
   }
 
+  /** Deletes a cancelled order; returns { deleted } or { error }. */
+  const deleteOrder = async (id) => {
+    const res = await callAction(removeOrder, id)
+    if (res?.unauthorized) router.replace('/admin/login')
+    if (res?.deleted) {
+      setData((d) => ({ ...d, items: d.items.filter((o) => o.id !== id) }))
+      load({ limit: Math.max(PAGE, data.items.length) }) // tab counts follow
+    }
+    return res ?? { error: 'Something went wrong' }
+  }
+
   return {
     status, setStatus, query, setQuery,
     ...data, loading, error, searching: loading && query.trim() !== '',
     loadMore: () => load({ append: true }),
     reload: () => load({ limit: Math.max(PAGE, data.items.length) }),
-    setOrderStatus,
+    setOrderStatus, deleteOrder,
   }
 }
