@@ -13,8 +13,8 @@ export default function ProductCard({ product, onOpen }) {
   const [loaded, setLoaded] = useState(false)
   const photo = useRef(null)
   const off = product.offer ?? 0 // an offer the admin is running on it today (see lib/offerPrice.js)
-  // Crossed out: the normal price during an offer, otherwise the MRP
-  const was = off ? product.was : product.mrp > product.price ? product.mrp : null
+  // Crossed out only during an offer: the normal price (no MRP strike-through on other products)
+  const was = off ? product.was : null
   const soldOut = product.stock === 0
   useEffect(() => {
     if (photo.current?.complete) setLoaded(true) // already cached: skip the shimmer
@@ -39,12 +39,18 @@ export default function ProductCard({ product, onOpen }) {
       onClick={() => onOpen?.(product)}
       className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-white text-center sm:rounded-3xl shadow-[0_6px_24px_rgb(51_80_47/0.08)] transition-shadow hover:shadow-[0_18px_40px_rgb(51_80_47/0.16)]"
     >
+      {/* Offer: the diagonal ribbon across the top-left corner, in citrus so it stands out on the green */}
+      {off > 0 && (
+        <span className="absolute -left-9 top-4 z-10 w-32 -rotate-45 bg-citrus py-1 text-center text-[10px] font-bold uppercase tracking-wider text-forest-dark shadow-md">
+          {off}% off
+        </span>
+      )}
       {/* Green curved top with the name, like the product popup */}
       <header className="relative rounded-b-[50%_1.75rem] bg-forest px-3 pb-[34%] pt-3 text-white sm:px-4 sm:pt-4">
         <Leaf aria-hidden size={18} className="absolute left-2 top-[58%] -rotate-45 fill-current text-citrus/80 sm:left-3" />
         <Leaf aria-hidden size={13} className="absolute right-3 top-[55%] rotate-12 fill-current text-white/40" />
         <div className="flex min-h-5 items-start justify-between gap-1">
-          {off > 0 ? <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-red-600 sm:text-[11px]">{off}% off</span> : <span />}
+          <span />{/* keeps the tag on the right */}
           {product.tag && <span className="truncate rounded-full bg-citrus px-2 py-0.5 text-[10px] font-semibold text-forest-dark sm:text-[11px]">{product.tag}</span>}
         </div>
         {/* Room for a two-line name, with the name and unit centred in it, so the cards line up */}

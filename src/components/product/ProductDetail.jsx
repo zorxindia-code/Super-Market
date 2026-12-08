@@ -43,14 +43,12 @@ function Detail({ product: p, related, onPick, onClose }) {
         <div className="mt-6 flex items-center justify-between px-6">
           <p className="leading-tight">
             <span className="font-display text-2xl font-bold text-forest-dark">{formatPrice(p.price)}</span>
-            {/* During an offer: the normal price crossed out, and the offer's percent */}
-            {p.offer ? (
+            {/* Only during an offer: the normal price crossed out, and the offer's percent */}
+            {p.offer > 0 && (
               <>
                 <span className="ml-2 text-sm text-ink/40 line-through">{formatPrice(p.was)}</span>
                 <span className="ml-2 rounded-full bg-lime px-2 py-0.5 text-xs font-bold text-white">{p.offer}% off</span>
               </>
-            ) : (
-              p.mrp > p.price && <span className="ml-2 text-sm text-ink/40 line-through">{formatPrice(p.mrp)}</span>
             )}
           </p>
           <div className="flex items-center gap-1 rounded-full bg-paper p-1 text-forest-dark ring-1 ring-sage">
