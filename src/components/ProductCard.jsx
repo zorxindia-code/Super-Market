@@ -7,7 +7,7 @@ import { img } from '../data/images.js'
 import { flyToCart } from '../lib/flyToCart.js'
 
 /** Tall cream card with a corner ribbon, like the reference design. */
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, onOpen }) {
   const { add } = useCart()
   const [added, setAdded] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -19,7 +19,8 @@ export default function ProductCard({ product }) {
   }, [])
 
   // The photo flies into the navbar cart; the item is added (and the count bumps) as it lands
-  const onAdd = () => {
+  const onAdd = (e) => {
+    e.stopPropagation() // not also opening the product popup
     flyToCart(photo.current, () => add(product))
     setAdded(true)
     setTimeout(() => setAdded(false), 1300)
@@ -33,6 +34,7 @@ export default function ProductCard({ product }) {
       exit={{ opacity: 0, scale: 0.9 }}
       whileHover={{ y: -8 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      onClick={() => onOpen?.(product)}
       className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-white p-3 text-center sm:rounded-3xl sm:p-4 shadow-[0_6px_24px_rgb(51_80_47/0.08)] transition-shadow hover:shadow-[0_18px_40px_rgb(51_80_47/0.16)]"
     >
       {off > 0 && (
@@ -60,7 +62,12 @@ export default function ProductCard({ product }) {
       </div>
 
       <p className="mt-3 truncate text-[10px] font-medium uppercase tracking-widest text-lime sm:mt-4 sm:text-[11px]">{product.category}</p>
-      <h3 className="mt-1 font-display text-base font-medium leading-tight sm:text-lg lg:text-xl">{product.name}</h3>
+      <h3 className="mt-1 font-display text-base font-medium leading-tight sm:text-lg lg:text-xl">
+        {/* The keyboard way to open the popup (the whole card opens it with a click) */}
+        <button type="button" onClick={(e) => (e.stopPropagation(), onOpen?.(product))} className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-forest">
+          {product.name}
+        </button>
+      </h3>
       <p className="text-xs text-zinc-500 sm:text-sm">{product.unit}</p>
 
       <div className="mt-auto flex items-center justify-between gap-2 pt-3 sm:pt-4">
@@ -75,7 +82,7 @@ export default function ProductCard({ product }) {
           whileTap={{ scale: 0.85 }}
           onClick={onAdd}
           aria-label={`Add ${product.name} to cart`}
-          className={`grid size-9 shrink-0 place-items-center rounded-full sm:size-11 text-white shadow-md transition-colors ${added ? 'bg-lime' : 'bg-forest hover:bg-tangerine'}`}
+          className={`relative z-10 grid size-9 shrink-0 place-items-center rounded-full sm:size-11 text-white shadow-md transition-colors ${added ? 'bg-lime' : 'bg-forest hover:bg-tangerine'}`}
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={added ? 'y' : 'n'} initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0, rotate: 90 }}>

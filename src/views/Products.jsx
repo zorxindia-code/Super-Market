@@ -6,6 +6,7 @@ import { LoaderCircle, Search } from 'lucide-react'
 import Container from '../components/Container.jsx'
 import Reveal from '../components/Reveal.jsx'
 import ProductCard from '../components/ProductCard.jsx'
+import ProductDetail from '../components/product/ProductDetail.jsx'
 import { SkeletonGrid } from '../components/ProductSkeleton.jsx'
 import ProductsBanner from '../sections/products/ProductsBanner.jsx'
 import { useImagesReady } from '../hooks/useImagesReady.js'
@@ -24,6 +25,8 @@ export default function Products({ initial, initialCategory, categories }) {
   const [category, setCategory] = useState(FILTERS.includes(initialCategory) ? initialCategory : 'All')
   const [query, setQuery] = useState('')
   const { items, total, loading, searching, error, loadMore, reload } = useProductSearch({ query, category, pageSize: PAGE, initial })
+  const [open, setOpen] = useState(null) // product shown in the popup
+  const related = open ? items.filter((p) => p.category === open.category && p.id !== open.id) : []
 
   // Shimmer cards until this page's photos have loaded
   const imagesReady = useImagesReady(items.map((p) => img(p.image, 400, 400)), category)
@@ -84,7 +87,7 @@ export default function Products({ initial, initialCategory, categories }) {
             <motion.div layout className={`mt-4 grid grid-cols-2 gap-3 transition-opacity sm:gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4 ${searching ? 'opacity-60' : ''}`}>
               <AnimatePresence mode="popLayout">
                 {items.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                  <ProductCard key={p.id} product={p} onOpen={setOpen} />
                 ))}
               </AnimatePresence>
             </motion.div>
@@ -102,6 +105,8 @@ export default function Products({ initial, initialCategory, categories }) {
           )}
         </Container>
       </section>
+
+      <ProductDetail product={open} related={related} onPick={setOpen} onClose={() => setOpen(null)} />
     </>
   )
 }
