@@ -5,7 +5,7 @@ import { getAdmin } from '../session.js'
 import { productsChanged } from '../events.js'
 import { safely } from '../safe.js'
 import { idSchema } from '../validation.js'
-import { listOrders, setOrderStatus } from '../adminOrders.js'
+import { listOrders, orderAlerts, setOrderStatus } from '../adminOrders.js'
 
 // Server Actions are public endpoints: every one re-checks the admin session itself.
 const DENIED = { error: 'Session expired, please log in again', unauthorized: true }
@@ -15,6 +15,14 @@ export async function fetchOrders(input) {
   return safely('fetchOrders', async () => {
     if (!(await getAdmin())) return DENIED
     return listOrders(input)
+  })
+}
+
+/** Pending-order count and the newest order, for the sidebar's "new order" badge. */
+export async function fetchOrderAlerts() {
+  return safely('fetchOrderAlerts', async () => {
+    if (!(await getAdmin())) return DENIED
+    return orderAlerts()
   })
 }
 

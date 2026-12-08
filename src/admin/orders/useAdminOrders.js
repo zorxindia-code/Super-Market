@@ -4,6 +4,7 @@ import { changeOrderStatus, fetchOrders } from '../../server/actions/adminOrders
 import { callAction } from '../../lib/callAction.js'
 import { useDebounce } from '../../hooks/useDebounce.js'
 import { onProductsChanged } from '../../lib/liveEvents.js'
+import { announceOrdersChanged } from './useOrderAlerts.js'
 
 const PAGE = 20
 
@@ -56,6 +57,7 @@ export function useAdminOrders(initial) {
     const res = await callAction(changeOrderStatus, id, next)
     if (res?.unauthorized) router.replace('/admin/login')
     if (res?.order) {
+      announceOrdersChanged()
       setData((d) => ({ ...d, items: d.items.map((o) => (o.id === id ? res.order : o)) }))
       load({ limit: Math.max(PAGE, data.items.length) }) // tab counts (and the filtered list) follow
     }

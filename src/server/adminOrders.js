@@ -92,3 +92,12 @@ export async function setOrderStatus(id, status) {
     return { order: toPlainOrder(updated), restocked: status === 'CANCELLED' }
   })
 }
+
+/** For the sidebar badge: how many orders wait for the shop (pending) and the newest order. */
+export async function orderAlerts() {
+  const [pending, latest] = await prisma.$transaction([
+    prisma.order.count({ where: { status: 'PENDING' } }),
+    prisma.order.findFirst({ select: { id: true, customer: true }, orderBy: { id: 'desc' } }),
+  ])
+  return { pending, latest }
+}

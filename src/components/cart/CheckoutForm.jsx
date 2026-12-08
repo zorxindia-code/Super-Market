@@ -4,6 +4,8 @@ import { placeOrder } from '../../server/actions/orders.js'
 import { callAction } from '../../lib/callAction.js'
 import { formatPrice } from '../../data/products.js'
 import { deliveryFee } from '../../data/delivery.js'
+import { countryCodes, joinPhone } from '../../data/countryCodes.js'
+import PhoneInput from './PhoneInput.jsx'
 
 const box = 'mt-1 w-full rounded-lg border bg-white px-3.5 py-2.5 text-base outline-none transition focus:border-forest focus:ring-4 focus:ring-forest/10'
 
@@ -19,7 +21,7 @@ function Field({ label, error, children }) {
 
 /** Delivery details + "Place order" (cash on delivery). The server re-prices the cart and takes the stock. */
 export default function CheckoutForm({ items, subtotal, onBack, onPlaced }) {
-  const [values, setValues] = useState({ customer: '', phone: '', address: '' })
+  const [values, setValues] = useState({ customer: '', code: countryCodes[0].code, phone: '', address: '' })
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.value }))
@@ -29,7 +31,8 @@ export default function CheckoutForm({ items, subtotal, onBack, onPlaced }) {
   const submit = async (e) => {
     e.preventDefault()
     setBusy(true)
-    const res = await callAction(placeOrder, { ...values, items: items.map((i) => ({ id: i.id, qty: i.qty })) })
+    const { code, ...details } = values
+    const res = await callAction(placeOrder, { ...details, phone: joinPhone(code, values.phone), items: items.map((i) => ({ id: i.id, qty: i.qty })) })
     setBusy(false)
     if (res?.order) return onPlaced(res.order)
     setErrors({ ...res?.fields, form: res?.error || 'Could not place the order. Please try again.' })
@@ -42,7 +45,9 @@ export default function CheckoutForm({ items, subtotal, onBack, onPlaced }) {
           <ArrowLeft size={15} /> Back to cart
         </button>
         <Field label="Full name" error={errors.customer}><input required autoComplete="name" maxLength={80} value={values.customer} onChange={set('customer')} className={cls('customer')} /></Field>
-        <Field label="Phone" error={errors.phone}><input required type="tel" autoComplete="tel" maxLength={20} placeholder="+971 50 123 4567" value={values.phone} onChange={set('phone')} className={cls('phone')} /></Field>
+        <Field label="Phone" error={errors.phone}>
+          <PhoneInput code={values.code} number={values.phone} invalid={errors.phone} onCode={(code) => setValues((v) => ({ ...v, code }))} onNumber={(phone) => setValues((v) => ({ ...v, phone }))} />
+        </Field>
         <Field label="Delivery address" error={errors.address}>
           <textarea required rows={3} autoComplete="street-address" maxLength={200} value={values.address} onChange={set('address')} className={`${cls('address')} resize-none`} />
         </Field>
