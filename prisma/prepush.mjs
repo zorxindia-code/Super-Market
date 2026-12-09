@@ -20,6 +20,12 @@ try {
     )
     if (added) console.log(`Added ${added} categories that products already used`)
   }
+  if (await exists('Order')) {
+    // A unique index on an existing table makes `db push` stop for --accept-data-loss, even on a
+    // brand-new all-NULL column. Add it the way Prisma would, so the push has nothing to warn about.
+    await prisma.$executeRawUnsafe(`ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "stripeSessionId" VARCHAR(255)`)
+    await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "Order_stripeSessionId_key" ON "Order"("stripeSessionId")`)
+  }
 } finally {
   await prisma.$disconnect()
 }
