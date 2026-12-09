@@ -1,12 +1,13 @@
 import { ChevronRight, Trash2 } from 'lucide-react'
 import { formatPrice } from '../../data/products.js'
+import { paymentShort } from '../../data/payment.js'
 import { StatusBadge } from './StatusBadge.jsx'
 
 export const when = (iso) =>
   new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dubai' })
 const units = (o) => o.items.reduce((s, i) => s + i.qty, 0)
 
-/** Orders as a table on desktop (sticky header) and as cards on phones. Clicking one opens it; cancelled ones can be deleted. */
+/** Orders as a table on desktop (sticky header) and as cards on phones. Clicking one opens it; the bin deletes it (after a confirm). */
 export default function OrderRows({ orders, onOpen, onDelete }) {
   return (
     <>
@@ -34,14 +35,12 @@ export default function OrderRows({ orders, onOpen, onDelete }) {
                 <td className="px-4 py-3.5 text-ink/70">{units(o)} item{units(o) === 1 ? '' : 's'}</td>
                 <td className="whitespace-nowrap px-4 py-3.5 text-ink/60">{when(o.createdAt)}</td>
                 <td className="px-4 py-3.5"><StatusBadge status={o.status} /></td>
-                <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-forest-dark">{formatPrice(o.total)}</td>
+                <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-forest-dark">{formatPrice(o.total)}<span className="block text-[11px] font-medium text-ink/45">{paymentShort(o)}</span></td>
                 <td className="px-3 py-3.5">
                   <div className="flex justify-end gap-1">
-                  {o.status === 'CANCELLED' && (
-                    <button onClick={(e) => { e.stopPropagation(); onDelete(o) }} aria-label={`Delete order ${o.id}`} title="Delete order" className="grid size-8 place-items-center rounded-lg text-ink/45 hover:bg-red-50 hover:text-red-600">
-                      <Trash2 size={17} />
-                    </button>
-                  )}
+                  <button onClick={(e) => { e.stopPropagation(); onDelete(o) }} aria-label={`Delete order ${o.id}`} title="Delete order" className="grid size-8 place-items-center rounded-lg text-ink/45 hover:bg-red-50 hover:text-red-600">
+                    <Trash2 size={17} />
+                  </button>
                   <button onClick={(e) => { e.stopPropagation(); onOpen(o) }} aria-label={`Open order ${o.id}`} className="grid size-8 place-items-center rounded-lg text-ink/45 hover:bg-lime-light hover:text-forest">
                     <ChevronRight size={18} />
                   </button>
@@ -62,7 +61,7 @@ export default function OrderRows({ orders, onOpen, onDelete }) {
             </span>
             <span className="truncate font-medium text-ink">{o.customer}</span>
             <span className="flex items-end justify-between gap-2 text-xs text-ink/55">
-              <span>{when(o.createdAt)} · {units(o)} item{units(o) === 1 ? '' : 's'}</span>
+              <span>{when(o.createdAt)} · {units(o)} item{units(o) === 1 ? '' : 's'} · {paymentShort(o)}</span>
               <span className="text-base font-semibold tabular-nums text-forest-dark">{formatPrice(o.total)}</span>
             </span>
           </button>

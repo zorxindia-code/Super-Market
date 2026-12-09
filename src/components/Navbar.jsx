@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { useActiveSection } from '../hooks/useActiveSection.js'
-import { Menu, User, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import Container from './Container.jsx'
 import Logo from './Logo.jsx'
 import LoginModal from './LoginModal.jsx'
+import AccountButton from './account/AccountButton.jsx'
+import OrdersButton from './account/OrdersButton.jsx'
+import { useLoginPopup } from './account/useLoginPopup.js'
 import MobileMenu from './MobileMenu.jsx'
 import CartButton from './CartButton.jsx'
 import DesktopNav from './DesktopNav.jsx'
@@ -22,8 +25,7 @@ export default function Navbar() {
   const navHidden = useTransform(navReveal, (v) => (v < 0.02 ? 'hidden' : 'visible'))
   const [solid, setSolid] = useState(false)
   const [menu, setMenu] = useState(false)
-  const [login, setLogin] = useState(false)
-  const closeLogin = useCallback(() => setLogin(false), [])
+  const login = useLoginPopup()
 
   const pathname = usePathname()
   const spied = useActiveSection(SECTION_IDS)
@@ -83,13 +85,8 @@ export default function Navbar() {
           <DesktopNav active={active} go={go} />
 
           <div className="flex items-center gap-1 sm:gap-2">
-            <button
-              onClick={() => setLogin(true)}
-              aria-label="Login"
-              className="grid size-10 place-items-center rounded-full text-forest transition hover:bg-lime-light"
-            >
-              <User size={20} />
-            </button>
+            <AccountButton onClick={login.show} />
+            <OrdersButton />
             <CartButton />
             <button onClick={shopNow} className="ml-1 hidden rounded-full bg-lime px-5 py-2.5 text-base font-medium text-white transition hover:-translate-y-0.5 hover:bg-forest hover:shadow-lg sm:block">
               Shop Now
@@ -108,7 +105,7 @@ export default function Navbar() {
         <MobileMenu open={menu} active={active} go={go} shopNow={shopNow} />
       </motion.header>
 
-      <LoginModal open={login} onClose={closeLogin} />
+      <LoginModal open={login.open} onClose={login.close} notice={login.notice} closeOnLogin={login.closeOnLogin} />
     </>
   )
 }

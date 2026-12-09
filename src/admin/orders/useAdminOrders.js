@@ -64,11 +64,12 @@ export function useAdminOrders(initial) {
     return res ?? { error: 'Something went wrong' }
   }
 
-  /** Deletes a cancelled order; returns { deleted } or { error }. */
-  const deleteOrder = async (id) => {
-    const res = await callAction(removeOrder, id)
+  /** Deletes an order (withSale: its sale too, if delivered); returns { deleted } or { error }. */
+  const deleteOrder = async (id, withSale = false) => {
+    const res = await callAction(removeOrder, id, withSale)
     if (res?.unauthorized) router.replace('/admin/login')
     if (res?.deleted) {
+      announceOrdersChanged() // the pending badge follows
       setData((d) => ({ ...d, items: d.items.filter((o) => o.id !== id) }))
       load({ limit: Math.max(PAGE, data.items.length) }) // tab counts follow
     }

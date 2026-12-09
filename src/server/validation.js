@@ -38,6 +38,9 @@ export const orderSchema = z.object({
   phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,20}$/, 'Please enter a valid phone number'),
   address: z.string().trim().min(5, 'Please enter your delivery address').max(200),
   items: z.array(z.object({ id: idSchema, qty: z.coerce.number().int().min(1).max(99) })).min(1, 'Your cart is empty').max(50),
+  // Pinned on the map: the driver goes to this exact spot
+  payment: z.enum(['CASH', 'CARD'], { error: 'Please choose how to pay' }).default('CASH'),
+  location: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }, { error: 'Please pin your delivery location on the map' }),
 })
 
 /** Turns a Zod error into { field: message } for the form. */

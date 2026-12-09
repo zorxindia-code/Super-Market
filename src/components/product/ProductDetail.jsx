@@ -68,7 +68,7 @@ function Detail({ product: p, related, onPick, onClose }) {
 
       <footer className="border-t border-lime-light bg-white px-6 py-4">
         <button onClick={onAdd} disabled={soldOut} className="btn w-full justify-center rounded-full bg-forest-dark font-semibold text-white shadow-lg shadow-forest/20 hover:bg-forest disabled:bg-ink/20 disabled:shadow-none">
-          <ShoppingBag size={17} /> {soldOut ? 'Sold out' : `Add to cart · ${formatPrice(p.price * qty)}`}
+          <ShoppingBag size={17} /> {soldOut ? 'Out of stock' : `Add to cart · ${formatPrice(p.price * qty)}`}
         </button>
       </footer>
     </>

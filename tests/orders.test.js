@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // An in-memory stand-in for the tables the order touches
 let stock
 let offers = [] // the live offers (the query's date / active filter is the database's job)
+let settings = null // the admin's StoreSettings row (none = the defaults: AED 10, free from AED 100)
 const created = []
 const tx = {
   offer: { findMany: vi.fn(async () => offers) },
@@ -18,6 +19,7 @@ const tx = {
   },
   order: { create: vi.fn(async ({ data }) => (created.push(data), { id: created.length })) },
   user: { upsert: vi.fn(async () => ({ id: 7 })) },
+  storeSettings: { findUnique: vi.fn(async () => settings) },
 }
 vi.mock('../src/server/db.js', () => ({
   prisma: {
@@ -30,11 +32,12 @@ vi.mock('../src/server/db.js', () => ({
 }))
 const { createOrder } = await import('../src/server/orders.js')
 
-const details = { customer: 'Sara', phone: '+971 50 123 4567', address: 'Villa 4, Al Barsha' }
+const details = { customer: 'Sara', phone: '+971 50 123 4567', address: 'Villa 4, Al Barsha', location: { lat: 25.1, lng: 55.2 } }
 
 beforeEach(() => {
   stock = { 1: 5, 2: 1 }
   offers = []
+  settings = null
   created.length = 0
 })
 
@@ -64,8 +67,31 @@ describe('createOrder', () => {
   it('says when a product was removed from the shop', async () => {
     expect((await createOrder({ ...details, items: [{ id: 9, qty: 1 }] })).error).toMatch(/no longer sold/)
   })
+  it("charges the admin's delivery rule", async () => {
+    settings = { deliveryFee: '4.50', freeDeliveryFrom: '20' }
+    expect((await createOrder({ ...details, items: [{ id: 1, qty: 2 }] })).order.total).toBe(20.4) // 15.90 + 4.50
+    expect(created[0].delivery).toBe(4.5)
+    expect((await createOrder({ ...details, items: [{ id: 1, qty: 3 }] })).order.total).toBe(23.85) // from AED 20: free
+  })
+  it('keeps charging when the admin turned free delivery off', async () => {
+    stock[1] = 50
+    settings = { deliveryFee: '10', freeDeliveryFrom: null }
+    expect((await createOrder({ ...details, items: [{ id: 1, qty: 20 }] })).order.total).toBe(169) // 159 + 10
+  })
+  it('records the logged-in shopper who placed it', async () => {
+    await createOrder({ ...details, items: [{ id: 1, qty: 1 }] }, { accountId: 12 })
+    expect(created[0].accountId).toBe(12)
+  })
+  it('keeps the spot pinned on the map, needs one, and refuses one that is not on Earth', async () => {
+    await createOrder({ ...details, items: [{ id: 1, qty: 1 }], location: { lat: 25.0772, lng: 55.1394 } })
+    expect(created[0]).toMatchObject({ lat: 25.0772, lng: 55.1394 })
+    const none = await createOrder({ ...details, items: [{ id: 1, qty: 1 }], location: undefined })
+    expect(none.fields).toEqual({ location: 'Please pin your delivery location on the map' })
+    const bad = await createOrder({ ...details, items: [{ id: 1, qty: 1 }], location: { lat: 95, lng: 'x' } })
+    expect(Object.keys(bad.fields)).toEqual(['location.lat', 'location.lng'])
+  })
   it('checks the customer details and the cart', async () => {
     const res = await createOrder({ customer: 'S', phone: 'call me', address: '', items: [] })
-    expect(Object.keys(res.fields)).toEqual(expect.arrayContaining(['customer', 'phone', 'address', 'items']))
+    expect(Object.keys(res.fields)).toEqual(expect.arrayContaining(['customer', 'phone', 'address', 'items', 'location']))
   })
 })

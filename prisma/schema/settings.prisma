@@ -1,0 +1,8 @@
+// Shop-wide settings the admin can change. One row only (id 1); missing means the defaults in
+// src/data/delivery.js.
+model StoreSettings {
+  id               Int      @id @default(1)
+  deliveryFee      Decimal  @default(10) @db.Decimal(10, 2) // AED per order
+  freeDeliveryFrom Decimal? @default(100) @db.Decimal(10, 2) // AED subtotal for free delivery; null = never free
+  updatedAt        DateTime @default(now()) @updatedAt
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, Leaf, Plus } from 'lucide-react'
+import { Ban, Check, Leaf, Plus } from 'lucide-react'
 import { useCart } from '../context/CartContext.jsx'
 import { formatPrice } from '../data/products.js'
 import { img } from '../data/images.js'
@@ -76,8 +76,13 @@ export default function ProductCard({ product, onOpen }) {
           loading="lazy"
           onLoad={() => setLoaded(true)}
           onError={() => setLoaded(true)}
-          className={`relative size-full rounded-full border-4 border-white object-cover shadow-[0_14px_24px_-12px_rgb(30_60_30/0.55)] transition duration-700 group-hover:rotate-6 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+          className={`relative size-full rounded-full border-4 border-white object-cover shadow-[0_14px_24px_-12px_rgb(30_60_30/0.55)] transition duration-700 group-hover:rotate-6 group-hover:scale-105 ${loaded ? (soldOut ? 'opacity-60 grayscale' : 'opacity-100') : 'opacity-0'}`}
         />
+        {soldOut && (
+          <span className="absolute inset-x-0 top-1/2 z-10 mx-auto w-fit -translate-y-1/2 -rotate-6 rounded-md bg-red-600 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white shadow-md sm:text-xs">
+            Out of stock
+          </span>
+        )}
         <Leaf aria-hidden size={20} className="absolute -bottom-1 -right-3 rotate-[150deg] fill-current text-lime" />
       </div>
 
@@ -87,7 +92,7 @@ export default function ProductCard({ product, onOpen }) {
           {was && <span className="text-xs text-zinc-400 line-through sm:text-sm">{formatPrice(was)}</span>}
         </p>
         {soldOut ? (
-          <span className="shrink-0 rounded-full bg-paper px-3 py-2 text-xs font-semibold text-ink/50">Sold out</span>
+          <span role="img" aria-label="Out of stock" title="Out of stock" className="grid size-9 shrink-0 place-items-center rounded-full bg-paper text-ink/35 sm:size-11"><Ban size={18} /></span>
         ) : (
         <motion.button
           whileTap={{ scale: 0.85 }}

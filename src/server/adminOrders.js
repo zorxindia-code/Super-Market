@@ -2,6 +2,10 @@ import 'server-only'
 import { z } from 'zod'
 import { prisma } from './db.js'
 import { ORDER_STATUSES, STATUS, isFinal } from '../data/orderStatus.js'
+import { LOW_STOCK } from '../data/products.js'
+
+// What the shop sees: not the ones the admin deleted, nor card orders whose payment never finished
+export const SHOP_ORDERS = { adminHiddenAt: null, NOT: { paymentMethod: 'CARD', paidAt: null } }
 
 export const orderListSchema = z.object({
   status: z.enum(['ALL', ...ORDER_STATUSES]).catch('ALL'),
@@ -11,7 +15,7 @@ export const orderListSchema = z.object({
 })
 
 const ORDER_SELECT = {
-  id: true, status: true, customer: true, phone: true, address: true,
+  id: true, status: true, customer: true, phone: true, address: true, lat: true, lng: true, paymentMethod: true, paidAt: true, refundedAt: true,
   subtotal: true, delivery: true, total: true, createdAt: true, updatedAt: true,
   items: { select: { id: true, productId: true, name: true, category: true, price: true, qty: true }, orderBy: { id: 'asc' } },
 }
@@ -24,6 +28,8 @@ export const toPlainOrder = (o) => ({
   total: Number(o.total),
   createdAt: o.createdAt.toISOString(),
   updatedAt: o.updatedAt.toISOString(),
+  paidAt: o.paidAt?.toISOString() ?? null,
+  refundedAt: o.refundedAt?.toISOString() ?? null,
   items: o.items.map((i) => ({ ...i, price: Number(i.price) })),
 })
 
@@ -43,11 +49,11 @@ function textFilter(q) {
 /** A page of orders (newest first) plus how many orders each status has, for the filter tabs. */
 export async function listOrders(input) {
   const { status, q, offset, limit } = orderListSchema.parse(input ?? {})
-  const where = { ...(status !== 'ALL' && { status }), ...textFilter(q) }
+  const where = { ...SHOP_ORDERS, ...(status !== 'ALL' && { status }), ...textFilter(q) }
   const [items, total, groups] = await prisma.$transaction([
     prisma.order.findMany({ where, select: ORDER_SELECT, orderBy: { id: 'desc' }, skip: offset, take: limit }),
     prisma.order.count({ where }),
-    prisma.order.groupBy({ by: ['status'], _count: { _all: true }, orderBy: { status: 'asc' } }),
+    prisma.order.groupBy({ by: ['status'], where: SHOP_ORDERS, _count: { _all: true }, orderBy: { status: 'asc' } }),
   ])
   const counts = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0]))
   for (const g of groups) counts[g.status] = g._count._all
@@ -66,7 +72,7 @@ export async function setOrderStatus(id, status) {
     const order = await tx.order.findUnique({
       where: { id },
       select: {
-        status: true, userId: true, subtotal: true, delivery: true, total: true,
+        status: true, userId: true, subtotal: true, delivery: true, total: true, paymentMethod: true,
         items: { select: { productId: true, name: true, category: true, price: true, qty: true } },
       },
     })
@@ -81,11 +87,11 @@ export async function setOrderStatus(id, status) {
         if (it.productId) await tx.product.updateMany({ where: { id: it.productId }, data: { stock: { increment: it.qty } } })
       }
     }
-    // Delivered = paid (cash on delivery): the money becomes a sale, in the same transaction
+    // Delivered: the money (cash at the door, or the card payment) becomes a sale, in the same transaction
     if (status === 'DELIVERED') {
-      const { userId, subtotal, delivery, total, items } = order
+      const { userId, subtotal, delivery, total, items, paymentMethod } = order
       await tx.sale.create({
-        data: { channel: 'ONLINE', payment: 'CASH', orderId: id, userId, subtotal, delivery, total, items: { create: items } },
+        data: { channel: 'ONLINE', payment: paymentMethod ?? 'CASH', orderId: id, userId, subtotal, delivery, total, items: { create: items } },
       })
     }
     const updated = await tx.order.findUnique({ where: { id }, select: ORDER_SELECT })
@@ -93,22 +99,17 @@ export async function setOrderStatus(id, status) {
   })
 }
 
-/** For the sidebar badge: how many orders wait for the shop (pending) and the newest order. */
-export async function orderAlerts() {
-  const [pending, latest] = await prisma.$transaction([
-    prisma.order.count({ where: { status: 'PENDING' } }),
-    prisma.order.findFirst({ select: { id: true, customer: true }, orderBy: { id: 'desc' } }),
-  ])
-  return { pending, latest }
-}
-
 /**
- * Deletes a cancelled order for good (its lines go with it). Only cancelled ones: their items are
- * already back in stock and they never became a sale. Returns { deleted } or { error }.
+ * For the admin's badges and alerts: how many orders wait for the shop (pending), the newest order,
+ * and stock running out: low (1 to LOW_STOCK left), out (0 left) and the emptiest few products.
  */
-export async function deleteCancelledOrder(id) {
-  const res = await prisma.order.deleteMany({ where: { id, status: 'CANCELLED' } })
-  if (res.count) return { deleted: id }
-  const o = await prisma.order.findUnique({ where: { id }, select: { status: true } })
-  return { error: o ? 'Only cancelled orders can be deleted' : 'That order no longer exists' }
+export async function orderAlerts() {
+  const [pending, latest, low, out, items] = await prisma.$transaction([
+    prisma.order.count({ where: { ...SHOP_ORDERS, status: 'PENDING' } }),
+    prisma.order.findFirst({ where: SHOP_ORDERS, select: { id: true, customer: true }, orderBy: { id: 'desc' } }),
+    prisma.product.count({ where: { stock: { gt: 0, lte: LOW_STOCK } } }),
+    prisma.product.count({ where: { stock: 0 } }),
+    prisma.product.findMany({ where: { stock: { lte: LOW_STOCK } }, orderBy: [{ stock: 'asc' }, { name: 'asc' }], take: 3, select: { id: true, name: true, stock: true } }),
+  ])
+  return { pending, latest, stock: { low, out, items } }
 }

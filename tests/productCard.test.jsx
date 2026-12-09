@@ -19,3 +19,16 @@ describe('ProductCard crossed-out price', () => {
     expect(struck({ ...apples, offer: 10, was: 7.95, price: 7.16 })).toBe('AED 7.95')
   })
 })
+
+describe('ProductCard out of stock', () => {
+  it('says "Out of stock" and offers no add button at 0', () => {
+    const { getAllByText, queryByRole } = render(<CartProvider><ProductCard product={{ ...apples, stock: 0 }} /></CartProvider>)
+    expect(getAllByText('Out of stock').length).toBeGreaterThan(0)
+    expect(queryByRole('button', { name: /Add .* to cart/ })).toBeNull()
+  })
+  it('keeps the add button while any is left', () => {
+    const { queryByText, getByRole } = render(<CartProvider><ProductCard product={{ ...apples, stock: 1 }} /></CartProvider>)
+    expect(queryByText('Out of stock')).toBeNull()
+    expect(getByRole('button', { name: 'Add Shimla Red Apples to cart' })).toBeTruthy()
+  })
+})

@@ -1,9 +1,12 @@
 import { ChevronLeft, ChevronRight, Star, Truck } from 'lucide-react'
+import { deliveryNote } from '../../../data/delivery.js'
+import { useDelivery } from '../../../hooks/useDelivery.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 
 /** Counter, step bars and arrows under the hero text, plus the delivery / rating note. */
 export default function Steps({ index, count, goTo }) {
+  const delivery = useDelivery()
   return (
     <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-10">
       {/* White pill on small screens, where this sits over the coloured wave */}
@@ -32,7 +35,7 @@ export default function Steps({ index, count, goTo }) {
       </div>
 
       <div className="hidden items-center gap-4 text-sm text-ink/70 xl:flex">
-        <span className="flex items-center gap-2"><Truck size={18} className="text-lime" /> Free delivery over AED 100</span>
+        <span className="flex items-center gap-2"><Truck size={18} className="text-lime" /> {deliveryNote(delivery)}</span>
         <span className="h-5 w-px bg-ink/15" />
         <span className="flex items-center gap-1">4.8 <Star size={14} className="fill-citrus text-citrus" /> 2,000+ reviews</span>
       </div>

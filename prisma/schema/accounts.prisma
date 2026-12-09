@@ -1,0 +1,17 @@
+// A shopper's login, made by registering on the site or with "Continue with Google". Separate from
+// User (the customer record made from the phone number at checkout). email is stored trimmed and
+// lower-case (see src/server/accounts.js), so the unique index also stops "Sara@Mail.com" next to
+// "sara@mail.com". An account made through Google has no password until one is set.
+model Account {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.VarChar(80)
+  email          String   @unique @db.VarChar(120)
+  passwordHash   String?  @db.VarChar(200)
+  googleId       String?  @unique @db.VarChar(64) // Google's "sub": the same person on every login
+  // Part of every login token; raising it logs the account out on every device (e.g. once Google
+  // proves who owns the email, sessions made with an unchecked password must end)
+  sessionVersion Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+  orders         Order[]
+}

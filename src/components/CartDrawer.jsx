@@ -1,41 +1,42 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, CircleCheck, Minus, Plus, ShoppingBasket, Trash2, X } from 'lucide-react'
+import { ArrowRight, Minus, Plus, ShoppingBasket, Trash2, X } from 'lucide-react'
 import CartFooter from './cart/CartFooter.jsx'
 import CheckoutForm from './cart/CheckoutForm.jsx'
+import OrderPlaced from './cart/OrderPlaced.jsx'
+import { useCheckoutGate } from './cart/useCheckoutGate.js'
+import { refreshDelivery } from '../hooks/useDelivery.js'
+import { ordersChanged } from '../hooks/useMyOrders.js'
 import { useCart } from '../context/CartContext.jsx'
 import { useLockScroll } from '../hooks/useLockScroll.js'
 import { formatPrice } from '../data/products.js'
 import { img } from '../data/images.js'
-import { scrollToId } from '../lib/scrollTo.js'
-
-function OrderPlaced({ order, onDone }) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.1 }}><CircleCheck size={64} strokeWidth={1.3} className="text-lime" /></motion.div>
-      <p className="mt-4 font-display text-xl text-forest">Order #{order.id} placed!</p>
-      <p className="mt-1 text-base text-ink/60">Pay {formatPrice(order.total)} on delivery. We’ll call you to confirm.</p>
-      <button onClick={onDone} className="btn mt-6 bg-forest text-white">Keep Shopping <ArrowRight size={15} /></button>
-    </div>
-  )
-}
+import { navigate } from '../lib/nav.js'
 
 export default function CartDrawer() {
   const { items, setQty, remove, clear, subtotal, count, isOpen, close: closeCart } = useCart()
   const [step, setStep] = useState('cart') // 'cart' | 'checkout' | { id, total } once placed
+  // Checkout needs a login: logged out, it opens the login popup and carries on afterwards
+  const gate = useCheckoutGate(useCallback(() => setStep('checkout'), []))
   const close = () => {
     closeCart()
+    gate.cancel()
     if (step !== 'checkout') setStep('cart')
   }
+  // The admin may have changed the delivery charge since the page loaded
+  useEffect(() => {
+    if (isOpen) refreshDelivery()
+  }, [isOpen])
   useLockScroll(isOpen, close)
   const placed = (order) => {
     clear()
     setStep(order)
+    ordersChanged() // My Orders, if it is the page underneath, shows the new one
   }
 
   const shop = () => {
     close()
-    setTimeout(() => scrollToId('shop'), 350)
+    navigate('/products') // the full product page, from wherever the cart was opened
   }
 
   return (
@@ -59,7 +60,7 @@ export default function CartDrawer() {
             </header>
 
             {typeof step === 'object' ? (
-              <OrderPlaced order={step} onDone={close} />
+              <OrderPlaced order={step} onDone={close} onTrack={() => (close(), navigate('/orders'))} />
             ) : step === 'checkout' && items.length > 0 ? (
               <CheckoutForm items={items} subtotal={subtotal} onBack={() => setStep('cart')} onPlaced={placed} />
             ) : items.length === 0 ? (
@@ -91,7 +92,7 @@ export default function CartDrawer() {
                           <div className="mt-1.5 inline-flex items-center rounded-md border border-sage">
                             <button onClick={() => setQty(i.id, i.qty - 1)} aria-label="Decrease" className="grid size-7 place-items-center text-forest"><Minus size={13} /></button>
                             <span className="w-6 text-center text-base">{i.qty}</span>
-                            <button onClick={() => setQty(i.id, i.qty + 1)} aria-label="Increase" className="grid size-7 place-items-center text-forest"><Plus size={13} /></button>
+                            <button onClick={() => setQty(i.id, i.qty + 1)} disabled={i.qty >= (i.stock ?? Infinity)} aria-label="Increase" title={i.qty >= (i.stock ?? Infinity) ? `Only ${i.stock} in stock` : undefined} className="grid size-7 place-items-center text-forest disabled:opacity-30"><Plus size={13} /></button>
                           </div>
                         </div>
                         <div className="text-right">
@@ -103,7 +104,7 @@ export default function CartDrawer() {
                   </AnimatePresence>
                 </ul>
 
-                <CartFooter subtotal={subtotal} onCheckout={() => setStep('checkout')} />
+                <CartFooter subtotal={subtotal} onCheckout={gate.checkout} />
               </>
             )}
           </motion.aside>

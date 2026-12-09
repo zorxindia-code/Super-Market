@@ -10,16 +10,21 @@ const tx = {
       const o = orders[where.id]
       if (!o) return null
       // The status check asks without the id; the reply after the change asks for the whole order
-      return select.id ? full(o) : { ...full(o), userId: 3 }
+      const sale = sales.findIndex((x) => x.orderId === o.id)
+      return select.id ? full(o) : { ...full(o), userId: 3, paymentMethod: o.paymentMethod ?? 'CASH', adminHiddenAt: o.adminHiddenAt ?? null, sale: sale < 0 ? null : { id: sale + 1 } }
     }),
     updateMany: vi.fn(async ({ where, data }) => {
       const o = orders[where.id]
-      if (!o || o.status !== where.status) return { count: 0 }
-      o.status = data.status
+      if (!o || o.status !== where.status || ('adminHiddenAt' in where && o.adminHiddenAt)) return { count: 0 }
+      Object.assign(o, data)
       return { count: 1 }
     }),
   },
-  sale: { create: vi.fn(async ({ data }) => (sales.push(data), { id: sales.length })) },
+  sale: {
+    create: vi.fn(async ({ data }) => (sales.push(data), { id: sales.length })),
+    update: vi.fn(async ({ where, data }) => Object.assign(sales[where.id - 1], data)),
+    delete: vi.fn(async ({ where }) => sales.splice(where.id - 1, 1)[0]),
+  },
   product: {
     updateMany: vi.fn(async ({ where, data }) => {
       stock[where.id] += data.stock.increment
@@ -28,24 +33,13 @@ const tx = {
   },
 }
 const full = (o) => ({
-  id: o.id, status: o.status, customer: 'Sara', phone: '0501234567', address: 'Dubai Marina',
-  subtotal: '15.90', delivery: '0', total: '15.90', createdAt: new Date(), updatedAt: new Date(),
+  id: o.id, status: o.status, customer: 'Sara', phone: '0501234567', address: 'Dubai Marina', subtotal: '15.90', delivery: '0', total: '15.90', createdAt: new Date(), updatedAt: new Date(),
   items: o.items.map((i, k) => ({ id: k + 1, name: `P${i.productId}`, category: 'Fruits', price: '7.95', ...i })),
 })
-// Deleting runs outside a transaction, straight on prisma.order
-const db = {
-  deleteMany: async ({ where }) => {
-    const o = orders[where.id]
-    if (!o || o.status !== where.status) return { count: 0 }
-    delete orders[where.id]
-    return { count: 1 }
-  },
-  findUnique: async ({ where }) => (orders[where.id] ? { status: orders[where.id].status } : null),
-}
-vi.mock('../src/server/db.js', () => ({ prisma: { $transaction: (fn) => fn(tx), order: db } }))
+vi.mock('../src/server/db.js', () => ({ prisma: { $transaction: (fn) => fn(tx) } }))
 
-const { deleteCancelledOrder, setOrderStatus } = await import('../src/server/adminOrders.js')
-const { categoryName } = await import('../src/server/categories.js')
+const { setOrderStatus } = await import('../src/server/adminOrders.js')
+const { deleteOrder } = await import('../src/server/adminOrderDelete.js')
 
 beforeEach(() => {
   orders = { 1: { id: 1, status: 'PENDING', items: [{ productId: 7, qty: 2 }, { productId: null, qty: 1 }] } }
@@ -76,29 +70,14 @@ describe('setOrderStatus', () => {
     expect((await setOrderStatus(1, 'SHIPPED')).error).toBe('Unknown status')
     expect((await setOrderStatus(99, 'PACKED')).error).toMatch(/no longer exists/)
   })
-})
-
-describe('deleteCancelledOrder', () => {
-  it('deletes a cancelled order', async () => {
-    await setOrderStatus(1, 'CANCELLED')
-    expect(await deleteCancelledOrder(1)).toEqual({ deleted: 1 })
-    expect(orders[1]).toBeUndefined()
-  })
-  it('refuses open and delivered orders, and ones that are gone', async () => {
-    expect((await deleteCancelledOrder(1)).error).toBe('Only cancelled orders can be deleted')
-    await setOrderStatus(1, 'DELIVERED')
-    expect((await deleteCancelledOrder(1)).error).toBe('Only cancelled orders can be deleted')
-    expect(orders[1]).toBeDefined()
-    expect((await deleteCancelledOrder(99)).error).toMatch(/no longer exists/)
-  })
-})
-
-describe('delivered orders become sales', () => {
-  it('records one online cash sale with the order, its customer and its lines', async () => {
+  it('records one online sale with the order, its customer, its lines and how it was paid', async () => {
     await setOrderStatus(1, 'DELIVERED')
     expect(sales).toHaveLength(1)
     expect(sales[0]).toMatchObject({ channel: 'ONLINE', payment: 'CASH', orderId: 1, userId: 3, total: '15.90' })
     expect(sales[0].items.create).toHaveLength(2)
+    orders[2] = { id: 2, status: 'PENDING', paymentMethod: 'CARD', items: [] }
+    await setOrderStatus(2, 'DELIVERED')
+    expect(sales[1].payment).toBe('CARD')
   })
   it('records no sale for other statuses', async () => {
     await setOrderStatus(1, 'PACKED')
@@ -107,14 +86,35 @@ describe('delivered orders become sales', () => {
   })
 })
 
-describe('categoryName', () => {
-  it('tidies spaces and accepts shop-style names', () => {
-    expect(categoryName.parse('  Frozen   Foods ')).toBe('Frozen Foods')
-    expect(categoryName.parse("Baby & Kids' Care")).toBe("Baby & Kids' Care")
+describe('deleteOrder', () => {
+  it('hides a cancelled order from the admin only (its items are already back in stock)', async () => {
+    await setOrderStatus(1, 'CANCELLED')
+    const before = { ...stock }
+    expect(await deleteOrder(1)).toEqual({ deleted: 1, restocked: false })
+    expect(orders[1]).toMatchObject({ status: 'CANCELLED', adminHiddenAt: expect.any(Date) }) // the shopper still has it
+    expect(stock).toEqual(before)
   })
-  it('rejects too short, too long and odd characters', () => {
-    expect(categoryName.safeParse('x').success).toBe(false)
-    expect(categoryName.safeParse('y'.repeat(41)).success).toBe(false)
-    expect(categoryName.safeParse('<script>').success).toBe(false)
+  it('cancels an open order and puts its items back on the shelf', async () => {
+    const before = { ...stock }
+    expect(await deleteOrder(1)).toEqual({ deleted: 1, restocked: true })
+    expect(orders[1].status).toBe('CANCELLED')
+    expect(stock[7]).toBe(before[7] + 2) // the deleted product is skipped
+  })
+  it('keeps the sale of a delivered order unless asked to remove it too', async () => {
+    await setOrderStatus(1, 'DELIVERED')
+    expect(await deleteOrder(1)).toEqual({ deleted: 1, restocked: false })
+    expect(sales).toHaveLength(1)
+    expect(orders[1].status).toBe('DELIVERED')
+  })
+  it('removes the sale when withSale', async () => {
+    await setOrderStatus(1, 'DELIVERED')
+    await deleteOrder(1, { withSale: true })
+    expect(sales).toHaveLength(0)
+  })
+  it('treats an order that is already gone as deleted, without restocking twice', async () => {
+    expect(await deleteOrder(99)).toEqual({ deleted: 99, restocked: false })
+    await deleteOrder(1)
+    expect(await deleteOrder(1)).toEqual({ deleted: 1, restocked: false })
+    expect(stock[7]).toBe(7) // put back once
   })
 })

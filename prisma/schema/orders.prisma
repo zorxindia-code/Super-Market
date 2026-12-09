@@ -23,24 +23,43 @@ enum OrderStatus {
 
 // A customer's checkout (cash on delivery). Totals are AED.
 model Order {
-  id        Int         @id @default(autoincrement())
-  status    OrderStatus @default(PENDING)
-  userId    Int?
-  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  sale      Sale?
-  customer  String      @db.VarChar(80)
-  phone     String      @db.VarChar(20)
-  address   String      @db.VarChar(200)
-  subtotal  Decimal     @db.Decimal(10, 2)
-  delivery  Decimal     @db.Decimal(10, 2)
-  total     Decimal     @db.Decimal(10, 2)
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @default(now()) @updatedAt
-  items     OrderItem[]
+  id               Int         @id @default(autoincrement())
+  status           OrderStatus @default(PENDING)
+  userId           Int?
+  user             User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  // The logged-in shopper who placed it (orders need a login; older ones have none)
+  accountId        Int?
+  account          Account?    @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  // "Deleted" by one side only: each hides it from their own list, the other side still sees it
+  adminHiddenAt    DateTime? // gone from the admin's order list (the shopper's My Orders keeps it)
+  customerHiddenAt DateTime? // gone from the shopper's My Orders (the shop keeps its record)
+  sale             Sale?
+  customer         String      @db.VarChar(80)
+  phone            String      @db.VarChar(20)
+  address          String      @db.VarChar(200)
+  // The spot the shopper pinned on the map at checkout (optional; older orders have none)
+  lat              Float?
+  lng              Float?
+  // How it is paid. A card order is placed first, then paid on Stripe's page: until paidAt is set the
+  // shop doesn't see it (an unfinished payment is not an order yet)
+  paymentMethod    PaymentMethod @default(CASH)
+  paidAt           DateTime?
+  stripeSessionId  String?       @unique @db.VarChar(255)
+  stripePaymentId  String?       @db.VarChar(255) // the PaymentIntent, for refunds
+  refundedAt       DateTime? // a paid card order that was cancelled: its money went back
+  subtotal         Decimal     @db.Decimal(10, 2)
+  delivery         Decimal     @db.Decimal(10, 2)
+  total            Decimal     @db.Decimal(10, 2)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @default(now()) @updatedAt
+  items            OrderItem[]
 
   @@index([createdAt])
   @@index([status])
   @@index([userId])
+  @@index([accountId])
+  @@index([paymentMethod, paidAt])
+  @@index([adminHiddenAt])
 }
 
 // One line of an order. Name, category and price are copied, so sales history survives product edits and deletes.

@@ -6,7 +6,7 @@ import Panel, { Empty } from './Panel.jsx'
 const when = (iso) =>
   new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dubai' })
 
-/** The latest checkouts (cash on delivery). */
+/** The latest checkouts (cash on delivery, or paid by card). */
 export default function RecentOrders({ orders, className }) {
   return (
     <Panel

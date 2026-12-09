@@ -2,6 +2,7 @@ import 'server-only'
 import { prisma } from './db.js'
 import { LOW_STOCK } from '../data/products.js'
 import { BUILT_IN, getCategories } from './categories.js'
+import { SHOP_ORDERS } from './adminOrders.js'
 
 export const CHART_DAYS = 14
 export const PERIOD_DAYS = 30
@@ -80,6 +81,7 @@ export async function getDashboard(now = new Date()) {
     }),
     prisma.product.findMany({ select: { id: true, name: true, unit: true, image: true, category: true, price: true, stock: true } }),
     prisma.order.findMany({
+      where: SHOP_ORDERS, // not the ones the admin deleted, nor unfinished card payments
       orderBy: { id: 'desc' },
       take: 6,
       select: { id: true, status: true, customer: true, total: true, createdAt: true, _count: { select: { items: true } } },

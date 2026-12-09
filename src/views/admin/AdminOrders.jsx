@@ -17,25 +17,26 @@ import { STATUS } from '../../data/orderStatus.js'
 export default function AdminOrders({ admin, initial }) {
   const o = useAdminOrders(initial)
   const [open, setOpen] = useState(null)
-  const [deleting, setDeleting] = useState(null) // cancelled order waiting for "Delete?" to be confirmed
+  const [deleting, setDeleting] = useState(null) // order waiting for "Delete?" to be confirmed
   const [toast, showToast] = useToast()
 
   const onStatus = async (id, status) => {
     const res = await o.setOrderStatus(id, status)
     if (res.order) {
       setOpen(res.order)
-      showToast(`Order #${id} is now ${STATUS[status].label.toLowerCase()}${res.restocked ? ' (items back in stock)' : ''}`)
+      showToast(`Order #${id} is now ${STATUS[status].label.toLowerCase()}${res.restocked ? ' (items back in stock)' : ''}${res.refunded ? ', card payment refunded' : ''}`)
+      if (res.refundError) showToast(res.refundError, 'error')
     }
     return res
   }
 
-  const onDelete = async () => {
+  const onDelete = async (withSale) => {
     const { id } = deleting
-    const res = await o.deleteOrder(id)
+    const res = await o.deleteOrder(id, withSale)
     setDeleting(null)
     if (res.deleted) {
       if (open?.id === id) setOpen(null)
-      showToast(`Order #${id} deleted`)
+      showToast(res.refundError || `Order #${id} deleted${res.refunded ? ', card payment refunded' : ''}`, res.refundError ? 'error' : undefined)
     } else showToast(res.error, 'error')
   }
 

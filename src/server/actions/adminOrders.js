@@ -5,7 +5,10 @@ import { getAdmin } from '../session.js'
 import { productsChanged } from '../events.js'
 import { safely } from '../safe.js'
 import { idSchema } from '../validation.js'
-import { deleteCancelledOrder, listOrders, orderAlerts, setOrderStatus } from '../adminOrders.js'
+import { listOrders, orderAlerts, setOrderStatus } from '../adminOrders.js'
+import { deleteOrder } from '../adminOrderDelete.js'
+import { afterCancel } from '../paymentSettle.js'
+import { sweepUnpaid } from '../payments.js'
 
 // Server Actions are public endpoints: every one re-checks the admin session itself.
 const DENIED = { error: 'Session expired, please log in again', unauthorized: true }
@@ -14,6 +17,7 @@ const DENIED = { error: 'Session expired, please log in again', unauthorized: tr
 export async function fetchOrders(input) {
   return safely('fetchOrders', async () => {
     if (!(await getAdmin())) return DENIED
+    await sweepUnpaid() // card payments abandoned long ago give their stock back
     return listOrders(input)
   })
 }
@@ -26,26 +30,29 @@ export async function fetchOrderAlerts() {
   })
 }
 
-/** Changes one order's status. Cancelling restocks its items, so the shop and dashboard refresh too. */
+/** Changes one order's status. Cancelling restocks its items (the shop and dashboard refresh) and refunds a card payment. */
 export async function changeOrderStatus(rawId, status) {
   return safely('changeOrderStatus', async () => {
     if (!(await getAdmin())) return DENIED
     const id = idSchema.safeParse(rawId)
     if (!id.success) return { error: 'Unknown order' }
     const res = await setOrderStatus(id.data, status)
+    if (res.restocked) Object.assign(res, await afterCancel(id.data))
     if (res.restocked) productsChanged()
     if (res.order) refresh()
     return res
   })
 }
 
-/** Deletes a cancelled order for good. */
-export async function removeOrder(rawId) {
+/** Deletes an order for good (open ones restock; a delivered one keeps its sale unless withSale). */
+export async function removeOrder(rawId, withSale = false) {
   return safely('removeOrder', async () => {
     if (!(await getAdmin())) return DENIED
     const id = idSchema.safeParse(rawId)
     if (!id.success) return { error: 'Unknown order' }
-    const res = await deleteCancelledOrder(id.data)
+    const res = await deleteOrder(id.data, { withSale: withSale === true })
+    if (res.restocked) Object.assign(res, await afterCancel(id.data)) // an open card order was cancelled: refund it
+    if (res.restocked) productsChanged() // items went back on the shelf: the shop and dashboard refresh
     if (res.deleted) refresh() // the dashboard's numbers follow
     return res
   })

@@ -3,6 +3,9 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 const CartContext = createContext(null)
 const KEY = 'freshmart-cart-aed' // new key: carts saved with the old rupee prices are not reused
 
+/** qty, but no more than stock (when the stock is known). */
+export const capQty = (qty, stock) => (typeof stock === 'number' ? Math.min(qty, stock) : qty)
+
 export function CartProvider({ children }) {
   const [items, setItems] = useState([])
   const [loaded, setLoaded] = useState(false)
@@ -23,14 +26,16 @@ export function CartProvider({ children }) {
   }, [items, loaded])
 
   const value = useMemo(() => {
+    // Never more than the shelf holds (as last seen; the server checks again when the order is placed)
     const add = (product) =>
       setItems((prev) => {
+        if (product.stock === 0) return prev
         const found = prev.find((i) => i.id === product.id)
-        if (found) return prev.map((i) => (i.id === product.id ? { ...i, qty: i.qty + 1 } : i))
+        if (found) return prev.map((i) => (i.id === product.id ? { ...i, stock: product.stock, qty: capQty(i.qty + 1, product.stock) } : i))
         return [...prev, { ...product, qty: 1 }]
       })
     const setQty = (id, qty) =>
-      setItems((prev) => (qty <= 0 ? prev.filter((i) => i.id !== id) : prev.map((i) => (i.id === id ? { ...i, qty } : i))))
+      setItems((prev) => (qty <= 0 ? prev.filter((i) => i.id !== id) : prev.map((i) => (i.id === id ? { ...i, qty: qty > i.qty ? Math.max(i.qty, capQty(qty, i.stock)) : qty } : i))))
     const remove = (id) => setItems((prev) => prev.filter((i) => i.id !== id))
     const clear = () => setItems([])
     const count = items.reduce((s, i) => s + i.qty, 0)

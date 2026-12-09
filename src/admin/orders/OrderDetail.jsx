@@ -6,6 +6,8 @@ import { ORDER_STATUSES, STATUS, isFinal } from '../../data/orderStatus.js'
 import { useLockScroll } from '../../hooks/useLockScroll.js'
 import { StatusBadge } from './StatusBadge.jsx'
 import { when } from './OrderRows.jsx'
+import GoogleMap from './GoogleMap.jsx'
+import { paymentLabel } from '../../data/payment.js'
 
 const Row = ({ label, value, strong }) => (
   <div className={`flex justify-between ${strong ? 'text-base font-bold text-forest-dark' : 'text-ink/65'}`}>
@@ -40,7 +42,7 @@ export default function OrderDetail({ order: o, onStatus, onDelete, onClose }) {
         <div className="flex items-center justify-between border-b border-lime-light px-5 py-4 sm:px-7">
           <div>
             <h2 className="font-display text-xl font-bold text-forest-dark">Order #{o.id}</h2>
-            <p className="text-xs text-ink/50">Placed {when(o.createdAt)} · cash on delivery</p>
+            <p className="text-xs text-ink/50">Placed {when(o.createdAt)} · {paymentLabel(o).toLowerCase()}</p>
           </div>
           <button onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-xl text-ink/60 hover:bg-paper"><X size={20} /></button>
         </div>
@@ -50,6 +52,7 @@ export default function OrderDetail({ order: o, onStatus, onDelete, onClose }) {
             <p className="flex items-center gap-2 font-semibold text-ink"><User size={16} className="text-forest" /> {o.customer}</p>
             <a href={`tel:${o.phone}`} className="flex items-center gap-2 text-ink/70 hover:text-forest"><Phone size={16} className="text-forest" /> {o.phone}</a>
             <p className="flex items-start gap-2 text-ink/70"><MapPin size={16} className="mt-0.5 shrink-0 text-forest" /> {o.address}</p>
+            {o.lat != null && <GoogleMap lat={o.lat} lng={o.lng} />}
           </section>
 
           <section>
@@ -77,9 +80,6 @@ export default function OrderDetail({ order: o, onStatus, onDelete, onClose }) {
             {isFinal(o.status) ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-paper px-4 py-3 text-sm text-ink/60">
                 <p>This order is {STATUS[o.status].label.toLowerCase()}, so its status can’t change any more.</p>
-                {o.status === 'CANCELLED' && (
-                  <button onClick={() => onDelete(o)} className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 font-semibold text-red-600 ring-1 ring-red-200 transition hover:bg-red-50"><Trash2 size={15} /> Delete order</button>
-                )}
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
@@ -105,6 +105,7 @@ export default function OrderDetail({ order: o, onStatus, onDelete, onClose }) {
               </div>
             )}
             {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+            <button onClick={() => onDelete(o)} className="mt-4 flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-red-600 ring-1 ring-red-200 transition hover:bg-red-50"><Trash2 size={15} /> Delete order</button>
           </section>
         </div>
       </motion.aside>
