@@ -44,7 +44,7 @@ export default function Products({ initial, initialCategory, categories }) {
       <ProductsBanner category={category} />
 
       <section className="bg-paper py-12 md:py-16 lg:py-20">
-        <Container>
+        <Container wide>
           <Reveal className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div data-lenis-prevent className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
               {FILTERS.map((c) => (
