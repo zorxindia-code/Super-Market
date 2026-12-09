@@ -9,6 +9,7 @@ import ProductCard from '../components/ProductCard.jsx'
 import ProductDetail from '../components/product/ProductDetail.jsx'
 import { SkeletonGrid } from '../components/ProductSkeleton.jsx'
 import ProductsBanner from '../sections/products/ProductsBanner.jsx'
+import MoreLess from '../sections/products/MoreLess.jsx'
 import { useImagesReady } from '../hooks/useImagesReady.js'
 import { img } from '../data/images.js'
 import { useProductSearch } from '../hooks/useProductSearch.js'
@@ -25,7 +26,7 @@ export default function Products({ initial, initialCategory, categories }) {
   const FILTERS = ['All', OFFERS, ...categories] // categories from the database, so ones the admin adds show up here
   const [category, setCategory] = useState(FILTERS.includes(initialCategory) ? initialCategory : 'All')
   const [query, setQuery] = useState('')
-  const { items, total, loading, searching, error, loadMore, reload } = useProductSearch({ query, category, pageSize: PAGE, initial })
+  const { items, total, loading, searching, error, loadMore, showLess, reload } = useProductSearch({ query, category, pageSize: PAGE, initial })
   const [open, setOpen] = useState(null) // product shown in the popup
   const related = open ? items.filter((p) => p.category === open.category && p.id !== open.id) : []
 
@@ -43,7 +44,7 @@ export default function Products({ initial, initialCategory, categories }) {
     <>
       <ProductsBanner category={category} />
 
-      <section className="bg-paper py-12 md:py-16 lg:py-20">
+      <section id="shop-list" className="bg-paper py-12 md:py-16 lg:py-20">
         <Container wide>
           <Reveal className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div data-lenis-prevent className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
@@ -97,13 +98,7 @@ export default function Products({ initial, initialCategory, categories }) {
           {ready && !searching && !error && total === 0 && (
             <p className="py-16 text-center text-ink/60">{query.trim() ? <>No products match “{query.trim()}”.</> : category === OFFERS ? 'No offers running today. Check back soon!' : 'No products here yet.'}</p>
           )}
-          {total > items.length && (
-            <div className="mt-10 text-center">
-              <button onClick={loadMore} disabled={loading} className="btn border border-forest text-forest hover:bg-forest hover:text-white disabled:opacity-60">
-                {loading ? 'Loading…' : `Load more (${total - items.length} left)`}
-              </button>
-            </div>
-          )}
+          <MoreLess shown={items.length} total={total} page={PAGE} loading={loading} onMore={loadMore} onLess={showLess} topId="shop-list" />
         </Container>
       </section>
 

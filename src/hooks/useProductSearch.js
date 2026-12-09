@@ -77,9 +77,11 @@ export function useProductSearch({ query, category, sort = 'old', pageSize = 12,
   useEffect(() => () => ctrlRef.current?.abort(), [])
 
   const loadMore = () => run({ offset: state.items.length, append: true })
+  // Back to the first page: those rows are already here, so no request is needed
+  const showLess = () => setState((s) => ({ ...s, items: s.items.slice(0, pageSize) }))
   const reload = () => run({ mode: 'refresh', limit: Math.min(48, Math.max(pageSize, state.items.length)) })
 
   const typing = q !== query.trim()
   // searching: anything in flight; newSearch: different results are coming (not just a quiet refresh)
-  return { ...state, searching: typing || state.loading, newSearch: typing || (state.loading && state.mode === 'search'), loadMore, reload }
+  return { ...state, searching: typing || state.loading, newSearch: typing || (state.loading && state.mode === 'search'), loadMore, showLess, reload }
 }
