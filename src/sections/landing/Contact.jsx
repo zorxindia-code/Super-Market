@@ -3,12 +3,14 @@ import { AnimatePresence, motion } from 'motion/react'
 import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react'
 import Container from '../../components/Container.jsx'
 import Reveal from '../../components/Reveal.jsx'
+import { STORE, mailHref, mapsHref, telHref } from '../../data/store.js'
 
+// Same details as the footer; each card opens maps, the dialler or mail, except the hours
 const info = [
-  { Icon: MapPin, title: 'Visit Us', text: 'MG Road, Kochi, Kerala 682016' },
-  { Icon: Phone, title: 'Call Us', text: '+91 98765 43210' },
-  { Icon: Mail, title: 'Email', text: 'hello@freshmart.example' },
-  { Icon: Clock, title: 'Open Daily', text: '7:00 AM – 11:00 PM' },
+  { Icon: MapPin, title: 'Visit Us', text: STORE.address, href: mapsHref, external: true },
+  { Icon: Phone, title: 'Call Us', text: STORE.phone, href: telHref },
+  { Icon: Mail, title: 'Email', text: STORE.email, href: mailHref },
+  { Icon: Clock, title: 'Open Daily', text: STORE.hours },
 ]
 
 const field = 'w-full rounded-md border border-sage bg-white px-4 py-3 text-base outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15'
@@ -32,17 +34,23 @@ export default function Contact() {
 
         <div className="mt-10 grid gap-6 md:mt-12 lg:grid-cols-5 lg:gap-8">
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2 lg:grid-cols-1">
-            {info.map(({ Icon, title, text }, i) => (
-              <Reveal key={title} from="left" delay={i * 0.08}>
-                <div className="leaf flex h-full cursor-pointer items-center gap-4 bg-white p-4 sm:p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-forest text-white"><Icon size={20} /></span>
-                  <div>
-                    <p className="font-display text-forest">{title}</p>
-                    <p className="break-words text-sm text-ink/70 sm:text-base">{text}</p>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
+            {info.map(({ Icon, title, text, href, external }, i) => {
+              const Card = href ? 'a' : 'div'
+              return (
+                <Reveal key={title} from="left" delay={i * 0.08}>
+                  <Card
+                    {...(href && { href, ...(external && { target: '_blank', rel: 'noopener noreferrer' }) })}
+                    className="leaf flex h-full items-center gap-4 bg-white p-4 sm:p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                  >
+                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-forest text-white"><Icon size={20} /></span>
+                    <div className="min-w-0">
+                      <p className="font-display text-forest">{title}</p>
+                      <p className="break-words text-sm text-ink/70 sm:text-base">{text}</p>
+                    </div>
+                  </Card>
+                </Reveal>
+              )
+            })}
           </div>
 
           <Reveal from="right" className="lg:col-span-3">

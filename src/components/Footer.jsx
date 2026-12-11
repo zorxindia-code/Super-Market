@@ -6,6 +6,7 @@ import { stagger, item } from './Reveal.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { scrollToId } from '../lib/scrollTo.js'
 import { showCategory } from '../lib/shopFilter.js'
+import { STORE, mapsHref, telHref } from '../data/store.js'
 
 const usefulLinks = [['Shop', 'shop'], ['About', 'about'], ['My Cart', 'cart'], ['Contact', 'contact'], ['Home', 'home']]
 const categories = [
@@ -60,9 +61,9 @@ export default function Footer() {
           <motion.div variants={item} className="col-span-2 lg:col-span-1">
             <h3 className="font-semibold">Store Location</h3>
             <p className="mt-5 text-base font-semibold">Location</p>
-            <p className="text-base text-citrus">Dubai – United Arab Emirates</p>
+            <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="text-base text-citrus hover:text-white">{STORE.address}</a>
             <p className="mt-4 text-base font-semibold">Phone</p>
-            <a href="tel:+9711234567891" className="text-base text-citrus hover:text-white">+971 1234567891</a>
+            <a href={telHref} className="text-base text-citrus hover:text-white">{STORE.phone}</a>
             <SocialIcons className="mt-5" />
           </motion.div>
         </motion.div>
