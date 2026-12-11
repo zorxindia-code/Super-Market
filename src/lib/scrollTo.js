@@ -1,7 +1,7 @@
 import { getLenis } from '../hooks/useLenis.js'
 import { isHome, navigate } from './nav.js'
 
-const NAV_OFFSET = 64 // height of the fixed navbar once scrolled
+export const NAV_OFFSET = 80 // height of the fixed navbar (h-20)
 
 let listeners = []
 /** Notified with the target id when a programmatic scroll starts, and null when it ends. */

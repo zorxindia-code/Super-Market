@@ -45,7 +45,7 @@ export default function Hero({ products = [] }) {
       {/* Target of the "Shop" links: scrolling here shows the finished Shop row */}
       <div id="shop" ref={shopRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-px" />
       {/* Full height even when the phone's address bar hides (lvh); content keeps to the always-visible part (svh) */}
-      <div ref={stageRef} className="sticky top-16 h-[calc(100lvh-4rem)] min-h-[480px] overflow-hidden lg:min-h-[560px]">
+      <div ref={stageRef} className="sticky top-20 h-[calc(100lvh-5rem)] min-h-[480px] overflow-hidden lg:min-h-[560px]">
         {/* Product colour: page tint + wave, faded out again for the Shop row */}
         <motion.div style={{ opacity: s.tintOpacity }} className="absolute inset-0 will-change-[opacity]">
           <Tint slides={slides} position={s.position} />

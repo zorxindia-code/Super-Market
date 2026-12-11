@@ -5,7 +5,7 @@ import { navLogoOpacity, navReveal } from '../../../lib/logoFlight.js'
 
 const lerp = (a, b, t) => a + (b - a) * t
 const smooth = (t) => t * t * (3 - 2 * t)
-const SETTLE = 30 // frames to keep following after a change (covers the navbar's 300ms height change)
+const SETTLE = 30 // frames to keep following after a change (layout can still settle for a few frames)
 
 /**
  * Big "FRESH & BEST" in the middle of the hero, shown from the start with the navbar hidden.

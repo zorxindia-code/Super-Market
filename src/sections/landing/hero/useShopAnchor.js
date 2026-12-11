@@ -1,7 +1,6 @@
 import { useLayoutEffect } from 'react'
 import { P } from './useHeroScroll.js'
-
-const NAV_OFFSET = 64 // scrollToId puts an element's top this far below the top of the window
+import { NAV_OFFSET } from '../../../lib/scrollTo.js' // scrollToId puts an element's top this far below the top of the window
 
 /**
  * Places the invisible #shop marker so that scrolling to it (scrollToId) lands exactly where the

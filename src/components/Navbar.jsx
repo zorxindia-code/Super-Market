@@ -23,7 +23,6 @@ export default function Navbar() {
   const { scrollY } = useScroll()
   // Fully hidden (not clickable) while the home hero keeps the navbar out of sight
   const navHidden = useTransform(navReveal, (v) => (v < 0.02 ? 'hidden' : 'visible'))
-  const [solid, setSolid] = useState(false)
   const [menu, setMenu] = useState(false)
   const login = useLoginPopup()
 
@@ -50,10 +49,7 @@ export default function Navbar() {
       window.removeEventListener('resize', measure)
     }
   }, [pathname])
-  useMotionValueEvent(scrollY, 'change', (y) => {
-    setSolid(y > 20)
-    setClear(y < heroEnd.current)
-  })
+  useMotionValueEvent(scrollY, 'change', (y) => setClear(y < heroEnd.current))
 
   const shopNow = () => {
     setMenu(false)
@@ -76,9 +72,11 @@ export default function Navbar() {
         style={{ opacity: navReveal, visibility: navHidden }}
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${clear ? 'bg-transparent' : 'bg-white shadow-[0_4px_20px_rgb(0_0_0/0.08)]'}`}
       >
-        <Container className={`flex items-center justify-between gap-4 transition-all duration-300 ${solid ? 'h-16' : 'h-20'}`}>
-          {/* Hidden on the home page until the hero's big logo has flown up into this spot */}
-          <motion.div data-nav-logo style={{ opacity: navLogoOpacity }} className="flex">
+        {/* A steady 80px: any lower and the logo's leaf touches the scroll-progress line at the top */}
+        <Container className="flex h-20 items-center justify-between gap-4">
+          {/* Hidden on the home page until the hero's big logo has flown up into this spot.
+              mt-2.5 = room for the leaf that pokes out above the words, so the whole mark sits centred */}
+          <motion.div data-nav-logo style={{ opacity: navLogoOpacity }} className="mt-2.5 flex">
             <Logo />
           </motion.div>
 
